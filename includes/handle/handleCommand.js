@@ -3,12 +3,20 @@ module.exports = function ({ api, models, Users, Threads, Currencies }) {
 	const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 	const logger = require("../../utils/log.js");
 	const moment = require("moment-timezone");
+	const { getStore } = require("../../utils/store.js");
+	const { startScheduler } = require("../../utils/scheduler.js");
 
-	function buildGetText(moduleObj) {
+	const store = getStore();
+	if (!global.__mamunSchedulerStarted && api && typeof api.sendMessage === "function") {
+		global.__mamunSchedulerStarted = true;
+		startScheduler({ api, store, logger });
+	}
+
+	function buildGetText(moduleObj, threadLang) {
 		if (!moduleObj || !moduleObj.languages || typeof moduleObj.languages !== "object") {
 			return () => "";
 		}
-		const langCode = global.config.language || "en";
+		const langCode = (threadLang && threadLang !== "auto" ? threadLang : null) || global.config.language || "en";
 		const langPack = moduleObj.languages[langCode] || moduleObj.languages.en || moduleObj.languages.vi || {};
 		return (...args) => {
 			if (!args.length) return "";
@@ -91,6 +99,14 @@ module.exports = function ({ api, models, Users, Threads, Currencies }) {
 			}
 		}
 
+		if (store.isCommandDisabled(command.config.name) && !isAdmin) {
+			return api.sendMessage(
+				`⛔ এই কমান্ডটি (${command.config.name}) বর্তমানে অ্যাডমিন কনসোল থেকে সাময়িকভাবে বন্ধ রাখা হয়েছে।\n(Command "${command.config.name}" is currently disabled from the Admin Console.)`,
+				threadID,
+				messageID
+			);
+		}
+
 		if (commandBanned.get(threadID) || commandBanned.get(senderID)) {
 			if (!isAdmin) {
 				const banThreads = commandBanned.get(threadID) || [];
@@ -164,8 +180,15 @@ module.exports = function ({ api, models, Users, Threads, Currencies }) {
 			}, true);
 		}
 
-		const getText = buildGetText(command);
+		const threadCfg = store.getThreadConfig(threadID);
+		const getText = buildGetText(command, threadCfg.lang);
 		try {
+			store.recordAnalytics({
+				type: "command",
+				threadID,
+				senderID,
+				commandName: command.config.name
+			});
 			await command.run({
 				api,
 				event,

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "adminAuth": {
+    "passwordHash": null,
+    "passwordSalt": null,
+    "claimedAt": null
+  },
+  "commandOverrides": {},
+  "threadSettings": {},
+  "warnings": {},
+  "schedules": [],
+  "analytics": {
+    "daily": {}
+  },
+  "runtimeMeta": {
+    "startedAt": "2026-11-28T09:16:05.617Z",
+    "workerStatus": "initializing",
+    "botUid": null,
+    "commands": [],
+    "passiveEvents": [],
+    "conflicts": [],
+    "lastCookieCheck": null,
+    "commandsCount": 335,
+    "passiveCount": 26,
+    "conflictsCount": 7
+  }
+}

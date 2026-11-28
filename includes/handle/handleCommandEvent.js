@@ -1,12 +1,14 @@
 module.exports = function ({ api, models, Users, Threads, Currencies }) {
 	const logger = require("../../utils/log.js");
 	const moment = require("moment-timezone");
+	const { getStore } = require("../../utils/store.js");
+	const store = getStore();
 
-	function buildGetText(moduleObj) {
+	function buildGetText(moduleObj, threadLang) {
 		if (!moduleObj || !moduleObj.languages || typeof moduleObj.languages !== "object") {
 			return () => "";
 		}
-		const langCode = global.config.language || "en";
+		const langCode = (threadLang && threadLang !== "auto" ? threadLang : null) || global.config.language || "en";
 		const langPack = moduleObj.languages[langCode] || moduleObj.languages.en || moduleObj.languages.vi || {};
 		return (...args) => {
 			if (!args.length) return "";
@@ -31,10 +33,30 @@ module.exports = function ({ api, models, Users, Threads, Currencies }) {
 			return;
 		}
 
+		if (event.body || (Array.isArray(event.attachments) && event.attachments.length > 0)) {
+			let senderName;
+			try {
+				if (Users && typeof Users.getNameUser === "function") {
+					senderName = await Users.getNameUser(senderID);
+				}
+			} catch {
+				senderName = undefined;
+			}
+			store.recordAnalytics({
+				type: "message",
+				threadID,
+				senderID,
+				senderName
+			});
+		}
+
+		const threadCfg = store.getThreadConfig(threadID);
+
 		for (const eventReg of eventRegistered) {
 			const cmd = commands.get(eventReg);
 			if (!cmd || typeof cmd.handleEvent !== "function") continue;
-			const getText = buildGetText(cmd);
+			if (store.isPassiveDisabled(cmd.config.name)) continue;
+			const getText = buildGetText(cmd, threadCfg.lang);
 			try {
 				const start = Date.now();
 				await cmd.handleEvent({ event, api, models, Users, Threads, Currencies, getText });

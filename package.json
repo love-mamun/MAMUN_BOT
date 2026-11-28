@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "node Ullash.js",
     "start": "node Ullash.js",
-    "build": "node --check Ullash.js && node --check Cyber.js && node --check utils/index.js && node --check utils/fbstate.js && node --check utils/keepalive.js && node --check includes/database/index.js && node --check includes/listen.js && node --check includes/controllers/users.js && node --check includes/controllers/threads.js && node --check includes/controllers/currencies.js && node --check includes/handle/handleCommand.js && node --check includes/handle/handleCommandEvent.js && node --check includes/handle/handleCreateDatabase.js && node --check includes/handle/handleEvent.js && node --check includes/handle/handleReaction.js && node --check includes/handle/handleReply.js",
-    "lint": "node --check Ullash.js && node --check Cyber.js && node --check utils/index.js && node --check utils/fbstate.js && node --check utils/keepalive.js && node --check includes/database/index.js && node --check includes/listen.js && node --check includes/controllers/users.js && node --check includes/controllers/threads.js && node --check includes/controllers/currencies.js && node --check includes/handle/handleCommand.js && node --check includes/handle/handleCommandEvent.js && node --check includes/handle/handleCreateDatabase.js && node --check includes/handle/handleEvent.js && node --check includes/handle/handleReaction.js && node --check includes/handle/handleReply.js",
+    "build": "node --check Ullash.js && node --check Cyber.js && node --check utils/index.js && node --check utils/fbstate.js && node --check utils/keepalive.js && node --check utils/store.js && node --check utils/gemini.js && node --check utils/conflicts.js && node --check utils/scheduler.js && node --check public/dashboard.js && node --check Script/commands/ai.js && node --check Script/commands/voice.js && node --check Script/commands/shield.js && node --check Script/commands/welcome.js && node --check Script/commands/remind.js && node --check Script/commands/stats.js && node --check Script/commands/help2.js && node --check Script/events/welcomeGuard.js && node --check includes/database/index.js && node --check includes/listen.js && node --check includes/controllers/users.js && node --check includes/controllers/threads.js && node --check includes/controllers/currencies.js && node --check includes/handle/handleCommand.js && node --check includes/handle/handleCommandEvent.js && node --check includes/handle/handleCreateDatabase.js && node --check includes/handle/handleEvent.js && node --check includes/handle/handleReaction.js && node --check includes/handle/handleReply.js",
+    "lint": "node --check Ullash.js && node --check Cyber.js && node --check utils/index.js && node --check utils/fbstate.js && node --check utils/keepalive.js && node --check utils/store.js && node --check utils/gemini.js && node --check utils/conflicts.js && node --check utils/scheduler.js && node --check public/dashboard.js && node --check Script/commands/ai.js && node --check Script/commands/voice.js && node --check Script/commands/shield.js && node --check Script/commands/welcome.js && node --check Script/commands/remind.js && node --check Script/commands/stats.js && node --check Script/commands/help2.js && node --check Script/events/welcomeGuard.js && node --check includes/database/index.js && node --check includes/listen.js && node --check includes/controllers/users.js && node --check includes/controllers/threads.js && node --check includes/controllers/currencies.js && node --check includes/handle/handleCommand.js && node --check includes/handle/handleCommandEvent.js && node --check includes/handle/handleCreateDatabase.js && node --check includes/handle/handleEvent.js && node --check includes/handle/handleReaction.js && node --check includes/handle/handleReply.js",
     "login": "node login",
     "test": "node --test utils/*.test.js"
   },
@@ -34,6 +34,7 @@
   },
   "dependencies": {
     "@distube/ytdl-core": "^4.13.2",
+    "@google/genai": "^3.6.1",
     "@miraipr0ject/assets": "^1.0.9",
     "@replit/database": "^2.0.2",
     "@supercharge/strings": "^1.28.0",
@@ -90,6 +91,7 @@
     "os": "^0.1.2",
     "pastebin-api": "^4.0.1",
     "path": "^0.12.7",
+    "pg": "^8.23.1",
     "pidusage": "^3.0.0",
     "ping-monitor": "^0.6.2",
     "priyansh-fb-downloader": "^2.0.0",
