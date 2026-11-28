@@ -66,10 +66,72 @@ app.listen(port, '0.0.0.0', () => {
 // Initialize global restart counter
 global.countRestart = global.countRestart || 0;
 
+let nativeAddonsVerified = false;
+
+function findMismatchedNativeAddons() {
+    const broken = [];
+    try {
+        const BetterDB = require("better-sqlite3");
+        const db = new BetterDB(":memory:");
+        db.close();
+    } catch (err) {
+        if (
+            err &&
+            (err.code === "ERR_DLOPEN_FAILED" ||
+                String(err.message || "").includes("NODE_MODULE_VERSION"))
+        ) {
+            broken.push("better-sqlite3");
+        }
+    }
+    try {
+        require("canvas");
+    } catch (err) {
+        if (
+            err &&
+            (err.code === "ERR_DLOPEN_FAILED" ||
+                String(err.message || "").includes("NODE_MODULE_VERSION"))
+        ) {
+            broken.push("canvas");
+        }
+    }
+    return broken;
+}
+
 function startBot(message) {
     if (!appStateStatus.ready) {
         return;
     }
+
+    if (!nativeAddonsVerified) {
+        nativeAddonsVerified = true;
+        const brokenAddons = findMismatchedNativeAddons();
+        if (brokenAddons.length > 0) {
+            logger(
+                `Native addon ABI mismatch detected for [${brokenAddons.join(", ")}] on Node ${process.version}. Rebuilding...`,
+                "[ Native Rebuild ]"
+            );
+            const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm";
+            const rebuild = spawn(npmCmd, ["rebuild", ...brokenAddons], {
+                cwd: __dirname,
+                stdio: "inherit",
+                env: process.env
+            });
+            rebuild.on("close", (code) => {
+                if (code !== 0) {
+                    logger(`Automatic rebuild exited with code ${code}.`, "[ Warn ]");
+                } else {
+                    logger(`Rebuilt [${brokenAddons.join(", ")}] for Node ${process.version}.`, "[ Native Rebuild ]");
+                }
+                startBot(message);
+            });
+            rebuild.on("error", (err) => {
+                logger(`Automatic rebuild error: ${err.message}`, "[ Warn ]");
+                startBot(message);
+            });
+            return;
+        }
+    }
+
     if (message) logger(message, "[ Starting ]");
 
     const child = spawn("node", ["--trace-warnings", "--async-stack-traces", "Cyber.js"], {

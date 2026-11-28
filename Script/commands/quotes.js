@@ -1,5 +1,5 @@
 module.exports.config = {
-	name: "quote",
+	name: "quotes",
   version: "1.0.0",
 	hasPermssion: 0,
 	credits: "Al Mamun khan", 
