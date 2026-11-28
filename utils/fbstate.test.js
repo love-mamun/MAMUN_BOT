@@ -77,12 +77,12 @@ test("syncAppStateFromEnv reports not ready when no env and no file exist", () =
   assert.equal(result.ready, false);
 });
 
-test("syncConfigFromEnv updates BOTNAME, PREFIX, and ADMINBOT from env", () => {
+test("syncConfigFromEnv updates BOTNAME, PREFIX, ADMINBOT, and NDH from env", () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "cfg-test-"));
   const cfgPath = path.join(tmpDir, "config.json");
   fs.writeFileSync(
     cfgPath,
-    JSON.stringify({ BOTNAME: "Old", PREFIX: "!", ADMINBOT: ["1"] }),
+    JSON.stringify({ BOTNAME: "Old", PREFIX: "!", ADMINBOT: [], NDH: [] }),
     "utf8"
   );
 
@@ -90,7 +90,8 @@ test("syncConfigFromEnv updates BOTNAME, PREFIX, and ADMINBOT from env", () => {
     env: {
       BOTNAME: "Al Mamun khan (@hunterking42)",
       PREFIX: "/",
-      ADMINBOT: "10001, 10002"
+      ADMINBOT: "10001, 10002",
+      NDH: '["20001", "20002"]'
     },
     configPath: cfgPath
   });
@@ -100,4 +101,5 @@ test("syncConfigFromEnv updates BOTNAME, PREFIX, and ADMINBOT from env", () => {
   assert.equal(updated.BOTNAME, "Al Mamun khan (@hunterking42)");
   assert.equal(updated.PREFIX, "/");
   assert.deepEqual(updated.ADMINBOT, ["10001", "10002"]);
+  assert.deepEqual(updated.NDH, ["20001", "20002"]);
 });

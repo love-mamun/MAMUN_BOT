@@ -12,8 +12,8 @@
 1. Push this repository to GitHub (`node_modules` and `appstate.json` are excluded via `.gitignore`; Render installs dependencies automatically via `npm install`).
 2. In Render, click **New -> Blueprint** (or **New Web Service**) and connect this repository — `render.yaml` enables `autoDeploy: true` on every push.
 3. Add the environment variable **`FB3STATE`** in Render (paste your Facebook `appstate.json` array, base64 string, or raw cookie string `c_user=...; xs=...;`).
-4. Optional environment variables: `BOTNAME`, `PREFIX`, `ADMINBOT` (comma-separated Facebook UIDs).
-5. Health check endpoint: `/healthz`.
+4. Set **`ADMINBOT`** in Render to your Facebook UID(s) (comma-separated or JSON array) since default admin UIDs are cleared for security. Optional variables: `NDH`, `BOTNAME`, `PREFIX`, `KEEP_ALIVE_INTERVAL_MINUTES` (defaults to `14`).
+5. Built-in Render keep-alive automatically pings `/healthz` using `RENDER_EXTERNAL_URL` (or custom `KEEP_ALIVE_URL`) every 14 minutes to help prevent Render Free-tier sleep.
 
 ## Local Development
 

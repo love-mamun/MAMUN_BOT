@@ -11,4 +11,13 @@ data.sqlite
 *.sqlite
 config.json.temp
 .playwright-cli/
-
+Script/commands/cache/*.mp4
+Script/commands/cache/*.gif
+Script/commands/cache/*.m4a
+Script/commands/cache/*.aac
+Script/commands/cache/*.webp
+Script/commands/cache/canvas/pairing_*.png
+Script/commands/cache/canvas/tromcho_*.png
+Script/commands/cache/FishingData/*.json
+Script/commands/count-by-thread/*.json
+!Script/commands/count-by-thread/.gitkeep

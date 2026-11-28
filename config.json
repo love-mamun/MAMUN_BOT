@@ -18,14 +18,8 @@
     "OTPKEY": "",
     "BOTNAME": "Al Mamun khan (@hunterking42)",
     "PREFIX": "/",
-    "ADMINBOT": [
-        "100048922626201",
-        "61576520552554",
-        "61573398677986"
-    ],
-    "NDH": [
-        "61573398677986"
-    ],
+    "ADMINBOT": [],
+    "NDH": [],
     "DATABASE": {
         "sqlite": {
             "storage": "data.sqlite"

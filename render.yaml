@@ -18,3 +18,7 @@ services:
         value: "/"
       - key: ADMINBOT
         sync: false
+      - key: NDH
+        sync: false
+      - key: KEEP_ALIVE_INTERVAL_MINUTES
+        value: "14"

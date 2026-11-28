@@ -2,6 +2,7 @@ const { spawn } = require("child_process");
 const axios = require("axios");
 const logger = require("./utils/log");
 const { syncAppStateFromEnv, syncConfigFromEnv } = require("./utils/fbstate");
+const { startKeepAlive } = require("./utils/keepalive");
 
 ///////////////////////////////////////////////////////////
 //========= Sync env cookie (FB3STATE) & config =========//
@@ -29,12 +30,14 @@ const path = require('path');
 
 const app = express();
 const port = process.env.PORT || 3000;
+let keepAliveHandle = { getState: () => ({ enabled: false, reason: "initializing" }) };
 
 app.get('/healthz', function (req, res) {
     res.status(200).json({
         ok: true,
         botReady: Boolean(appStateStatus.ready),
-        cookieSource: appStateStatus.source || (appStateStatus.ready ? 'appstate.json' : 'none')
+        cookieSource: appStateStatus.source || (appStateStatus.ready ? 'appstate.json' : 'none'),
+        keepAlive: keepAliveHandle.getState()
     });
 });
 
@@ -46,6 +49,7 @@ app.get('/', function (req, res) {
 // Start the server and add error handling
 app.listen(port, '0.0.0.0', () => {
     logger(`Server is running on port ${port}...`, "[ Starting ]");
+    keepAliveHandle = startKeepAlive({ env: process.env, logger });
 }).on('error', (err) => {
     if (err.code === 'EACCES') {
         logger(`Permission denied. Cannot bind to port ${port}.`, "[ Error ]");

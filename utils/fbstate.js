@@ -168,6 +168,22 @@ function syncAppStateFromEnv({ env = process.env, rootDir = process.cwd(), confi
   };
 }
 
+function parseUidList(rawValue) {
+  const trimmed = String(rawValue || "").trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        return parsed.map((x) => String(x).trim()).filter(Boolean);
+      }
+    } catch {
+      return null;
+    }
+  }
+  return trimmed.split(/[\s,]+/).map((x) => x.trim()).filter(Boolean);
+}
+
 function syncConfigFromEnv({ env = process.env, configPath = path.join(process.cwd(), "config.json") } = {}) {
   if (!fs.existsSync(configPath)) return false;
   const raw = fs.readFileSync(configPath, "utf8");
@@ -183,20 +199,16 @@ function syncConfigFromEnv({ env = process.env, configPath = path.join(process.c
     changed = true;
   }
   if (env.ADMINBOT && env.ADMINBOT.trim()) {
-    const adminRaw = env.ADMINBOT.trim();
-    let list = null;
-    if (adminRaw.startsWith("[")) {
-      try {
-        const parsed = JSON.parse(adminRaw);
-        if (Array.isArray(parsed)) list = parsed.map((x) => String(x).trim()).filter(Boolean);
-      } catch {
-        list = null;
-      }
-    } else {
-      list = adminRaw.split(/[\s,]+/).map((x) => x.trim()).filter(Boolean);
-    }
-    if (list && list.length > 0) {
+    const list = parseUidList(env.ADMINBOT);
+    if (list && list.length > 0 && JSON.stringify(cfg.ADMINBOT) !== JSON.stringify(list)) {
       cfg.ADMINBOT = list;
+      changed = true;
+    }
+  }
+  if (env.NDH && env.NDH.trim()) {
+    const ndhList = parseUidList(env.NDH);
+    if (ndhList && ndhList.length > 0 && JSON.stringify(cfg.NDH) !== JSON.stringify(ndhList)) {
+      cfg.NDH = ndhList;
       changed = true;
     }
   }
