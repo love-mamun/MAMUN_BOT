@@ -51,22 +51,30 @@ module.exports.cleanAnilistHTML = function (text) {
 }
 
 module.exports.downloadFile = async function (url, path) {
-	const { createWriteStream } = require('fs');
+	const { createWriteStream, unlink } = require('fs');
 	const axios = require('axios');
 
 	const response = await axios({
 		method: 'GET',
 		responseType: 'stream',
-		url
+		url,
+		timeout: 15000,
+		headers: {
+			'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+		}
 	});
 
 	const writer = createWriteStream(path);
 
-	response.data.pipe(writer);
-
 	return new Promise((resolve, reject) => {
+		const cleanup = (err) => {
+			writer.destroy();
+			unlink(path, () => reject(err));
+		};
+		response.data.on('error', cleanup);
 		writer.on('finish', resolve);
-		writer.on('error', reject);
+		writer.on('error', cleanup);
+		response.data.pipe(writer);
 	});
 };
 
