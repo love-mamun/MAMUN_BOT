@@ -198,6 +198,20 @@ function syncConfigFromEnv({ env = process.env, configPath = path.join(process.c
     cfg.PREFIX = env.PREFIX.trim();
     changed = true;
   }
+  if (Array.isArray(cfg.ADMINBOT)) {
+    const normalized = cfg.ADMINBOT.map((x) => String(x).trim()).filter(Boolean);
+    if (JSON.stringify(cfg.ADMINBOT) !== JSON.stringify(normalized)) {
+      cfg.ADMINBOT = normalized;
+      changed = true;
+    }
+  }
+  if (Array.isArray(cfg.NDH)) {
+    const normalized = cfg.NDH.map((x) => String(x).trim()).filter(Boolean);
+    if (JSON.stringify(cfg.NDH) !== JSON.stringify(normalized)) {
+      cfg.NDH = normalized;
+      changed = true;
+    }
+  }
   if (env.ADMINBOT && env.ADMINBOT.trim()) {
     const list = parseUidList(env.ADMINBOT);
     if (list && list.length > 0 && JSON.stringify(cfg.ADMINBOT) !== JSON.stringify(list)) {

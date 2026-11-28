@@ -1,0 +1,250 @@
+2026-11-28T06:44:04.988890142Z AL MAMUN LOADED∞Installed whole package successfully for module rules
+2026-11-28T06:44:04.989222768Z AL MAMUN LOADED∞Successfully installed module rules
+2026-11-28T06:44:04.9893308Z  [@hunterking42] Al Mamun khan (@hunterking42) Module s don't support your language
+2026-11-28T06:44:04.989385641Z AL MAMUN LOADED∞Installed whole package successfully for module s
+2026-11-28T06:44:04.989441442Z AL MAMUN LOADED∞Successfully installed module s
+2026-11-28T06:44:04.989851329Z  [@hunterking42] Al Mamun khan (@hunterking42) Module Sadvideo don't support your language
+2026-11-28T06:44:04.989920201Z AL MAMUN LOADED∞Installed whole package successfully for module Sadvideo
+2026-11-28T06:44:04.989967422Z AL MAMUN LOADED∞Successfully installed module Sadvideo
+2026-11-28T06:44:04.990336848Z  [@hunterking42] Al Mamun khan (@hunterking42) Module salam don't support your language
+2026-11-28T06:44:04.99042374Z AL MAMUN LOADED∞Installed whole package successfully for module salam
+2026-11-28T06:44:04.9904417Z AL MAMUN LOADED∞Successfully installed module salam
+2026-11-28T06:44:04.990762676Z  [@hunterking42] Al Mamun khan (@hunterking42) Module say don't support your language
+2026-11-28T06:44:04.990781576Z AL MAMUN LOADED∞Installed whole package successfully for module say
+2026-11-28T06:44:04.990862918Z AL MAMUN LOADED∞Successfully installed module say
+2026-11-28T06:44:04.991183493Z  [@hunterking42] Al Mamun khan (@hunterking42) Module screenshot don't support your language
+2026-11-28T06:44:04.991308946Z AL MAMUN LOADED∞Installed whole package successfully for module screenshot
+2026-11-28T06:44:04.992605199Z AL MAMUN LOADED∞Successfully installed module screenshot
+2026-11-28T06:44:04.993016537Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't install module screenshot, error: Error: Module's name is similar to another module!
+2026-11-28T06:44:04.993324442Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't install module search, error: Error: Module's name is similar to another module!
+2026-11-28T06:44:04.993681919Z  [@hunterking42] Al Mamun khan (@hunterking42) Module sefuda don't support your language
+2026-11-28T06:44:04.993842132Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't find package canvas support for module sefuda, installing...
+2026-11-28T06:44:05.085167565Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't install module sefuda, error: Error: spawnSync /bin/sh ENOENT
+2026-11-28T06:44:05.085815307Z AL MAMUN LOADED∞Installed whole package successfully for module self
+2026-11-28T06:44:05.085866378Z AL MAMUN LOADED∞Successfully installed module self
+2026-11-28T06:44:05.086403138Z  [@hunterking42] Al Mamun khan (@hunterking42) Module sendfile don't support your language
+2026-11-28T06:44:05.0865142Z AL MAMUN LOADED∞Successfully installed module sendfile
+2026-11-28T06:44:05.086989598Z  [@hunterking42] Al Mamun khan (@hunterking42) Module sendnoti don't support your language
+2026-11-28T06:44:05.087027609Z AL MAMUN LOADED∞Successfully installed module sendnoti
+2026-11-28T06:44:05.087749562Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't install module sendnoti, error: Error: Module's name is similar to another module!
+2026-11-28T06:44:05.088127439Z AL MAMUN LOADED∞Successfully installed module sendnoti2
+2026-11-28T06:44:05.088401774Z  [@hunterking42] Al Mamun khan (@hunterking42) Module setemoji don't support your language
+2026-11-28T06:44:05.088444895Z AL MAMUN LOADED∞Successfully installed module setemoji
+2026-11-28T06:44:05.088775761Z  [@hunterking42] Al Mamun khan (@hunterking42) Module setexp don't support your language
+2026-11-28T06:44:05.088791901Z AL MAMUN LOADED∞Successfully installed module setexp
+2026-11-28T06:44:05.08927481Z AL MAMUN LOADED∞Installed whole package successfully for module setjoin
+2026-11-28T06:44:05.09205936Z AL MAMUN LOADED∞Successfully installed module setjoin
+2026-11-28T06:44:05.092319785Z  [@hunterking42] Al Mamun khan (@hunterking42) Module setkey don't support your language
+2026-11-28T06:44:05.092337725Z AL MAMUN LOADED∞Successfully installed module setkey
+2026-11-28T06:44:05.092661781Z  [@hunterking42] Al Mamun khan (@hunterking42) Module setmoney don't support your language
+2026-11-28T06:44:05.092678071Z AL MAMUN LOADED∞Successfully installed module setmoney
+2026-11-28T06:44:05.092957127Z  [@hunterking42] Al Mamun khan (@hunterking42) Module setname don't support your language
+2026-11-28T06:44:05.093006857Z AL MAMUN LOADED∞Successfully installed module setname
+2026-11-28T06:44:05.093264612Z  [@hunterking42] Al Mamun khan (@hunterking42) Module setall don't support your language
+2026-11-28T06:44:05.093275072Z AL MAMUN LOADED∞Successfully installed module setall
+2026-11-28T06:44:05.093673829Z AL MAMUN LOADED∞Successfully installed module setprefix
+2026-11-28T06:44:05.093996405Z AL MAMUN LOADED∞Installed whole package successfully for module setrankup
+2026-11-28T06:44:05.094203389Z AL MAMUN LOADED∞Successfully installed module setrankup
+2026-11-28T06:44:05.09483643Z  [@hunterking42] Al Mamun khan (@hunterking42) Module settimeout don't support your language
+2026-11-28T06:44:05.094849781Z AL MAMUN LOADED∞Successfully installed module settimeout
+2026-11-28T06:44:05.096342328Z 3df2509c-12b6-46f5-9629-67bbb03bbfbe
+2026-11-28T06:44:05.096389569Z AL MAMUN LOADED∞Successfully installed module setting
+2026-11-28T06:44:05.096759275Z  [@hunterking42] Al Mamun khan (@hunterking42) Module sexy don't support your language
+2026-11-28T06:44:05.096794956Z AL MAMUN LOADED∞Successfully installed module sexy
+2026-11-28T06:44:05.097093461Z  [@hunterking42] Al Mamun khan (@hunterking42) Module shell don't support your language
+2026-11-28T06:44:05.097127712Z AL MAMUN LOADED∞Installed whole package successfully for module shell
+2026-11-28T06:44:05.097159932Z AL MAMUN LOADED∞Successfully installed module shell
+2026-11-28T06:44:05.09760676Z AL MAMUN LOADED∞Installed whole package successfully for module shortcut
+2026-11-28T06:44:05.097884356Z AL MAMUN LOADED∞Successfully installed module shortcut
+2026-11-28T06:44:05.09813753Z  [@hunterking42] Al Mamun khan (@hunterking42) Module siesta don't support your language
+2026-11-28T06:44:05.098159651Z AL MAMUN LOADED∞Successfully installed module siesta
+2026-11-28T06:44:05.098722651Z  [@hunterking42] Al Mamun khan (@hunterking42) Module sing don't support your language
+2026-11-28T06:44:05.098740141Z AL MAMUN LOADED∞Successfully installed module sing
+2026-11-28T06:44:05.099111818Z  [@hunterking42] Al Mamun khan (@hunterking42) Module sky don't support your language
+2026-11-28T06:44:05.099154529Z AL MAMUN LOADED∞Successfully installed module sky
+2026-11-28T06:44:05.099530915Z  [@hunterking42] Al Mamun khan (@hunterking42) Module slap don't support your language
+2026-11-28T06:44:05.099602657Z AL MAMUN LOADED∞Successfully installed module slap
+2026-11-28T06:44:05.100105246Z AL MAMUN LOADED∞Installed whole package successfully for module sleep
+2026-11-28T06:44:05.100110816Z AL MAMUN LOADED∞Successfully installed module sleep
+2026-11-28T06:44:05.100412222Z AL MAMUN LOADED∞Successfully installed module 777
+2026-11-28T06:44:05.100745917Z  [@hunterking42] Al Mamun khan (@hunterking42) Module sms don't support your language
+2026-11-28T06:44:05.100812869Z AL MAMUN LOADED∞Installed whole package successfully for module sms
+2026-11-28T06:44:05.10086005Z AL MAMUN LOADED∞Successfully installed module sms
+2026-11-28T06:44:05.101121284Z  [@hunterking42] Al Mamun khan (@hunterking42) Module transformer2 don't support your language
+2026-11-28T06:44:05.101131764Z AL MAMUN LOADED∞Successfully installed module transformer2
+2026-11-28T06:44:05.101518422Z  [@hunterking42] Al Mamun khan (@hunterking42) Module song don't support your language
+2026-11-28T06:44:05.184557635Z AL MAMUN LOADED∞Successfully installed module song
+2026-11-28T06:44:05.185233837Z  [@hunterking42] Al Mamun khan (@hunterking42) Module spamban don't support your language
+2026-11-28T06:44:05.185243687Z AL MAMUN LOADED∞Successfully installed module spamban
+2026-11-28T06:44:05.185677015Z  [@hunterking42] Al Mamun khan (@hunterking42) Module spy don't support your language
+2026-11-28T06:44:05.185698256Z AL MAMUN LOADED∞Successfully installed module spy
+2026-11-28T06:44:05.186114853Z  [@hunterking42] Al Mamun khan (@hunterking42) Module ss don't support your language
+2026-11-28T06:44:05.186134454Z AL MAMUN LOADED∞Successfully installed module ss
+2026-11-28T06:44:05.187911206Z  [@hunterking42] Al Mamun khan (@hunterking42) Module stalk don't support your language
+2026-11-28T06:44:05.187930136Z AL MAMUN LOADED∞Successfully installed module stalk
+2026-11-28T06:44:05.188212971Z  [@hunterking42] Al Mamun khan (@hunterking42) Module status don't support your language
+2026-11-28T06:44:05.188224301Z AL MAMUN LOADED∞Successfully installed module status
+2026-11-28T06:44:05.188584698Z  [@hunterking42] Al Mamun khan (@hunterking42) Module steal don't support your language
+2026-11-28T06:44:05.188598098Z AL MAMUN LOADED∞Successfully installed module steal
+2026-11-28T06:44:05.188842983Z  [@hunterking42] Al Mamun khan (@hunterking42) Module stt don't support your language
+2026-11-28T06:44:05.188871593Z AL MAMUN LOADED∞Successfully installed module stt
+2026-11-28T06:44:05.189186499Z  [@hunterking42] Al Mamun khan (@hunterking42) Module student don't support your language
+2026-11-28T06:44:05.189375892Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't find package canvas support for module student, installing...
+2026-11-28T06:44:05.285055265Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't install module student, error: Error: spawnSync /bin/sh ENOENT
+2026-11-28T06:44:05.285548544Z  [@hunterking42] Al Mamun khan (@hunterking42) Module stylish don't support your language
+2026-11-28T06:44:05.285610835Z AL MAMUN LOADED∞Successfully installed module stylish
+2026-11-28T06:44:05.285948951Z  [@hunterking42] Al Mamun khan (@hunterking42) Module suggest don't support your language
+2026-11-28T06:44:05.286209466Z AL MAMUN LOADED∞Successfully installed module suggest
+2026-11-28T06:44:05.28646908Z  [@hunterking42] Al Mamun khan (@hunterking42) Module supportgc don't support your language
+2026-11-28T06:44:05.286518012Z AL MAMUN LOADED∞Successfully installed module supportgc
+2026-11-28T06:44:05.286873748Z  [@hunterking42] Al Mamun khan (@hunterking42) Module sura don't support your language
+2026-11-28T06:44:05.286931899Z AL MAMUN LOADED∞Installed whole package successfully for module sura
+2026-11-28T06:44:05.28700196Z AL MAMUN LOADED∞Successfully installed module sura
+2026-11-28T06:44:05.287347426Z  [@hunterking42] Al Mamun khan (@hunterking42) Module swx don't support your language
+2026-11-28T06:44:05.287404017Z AL MAMUN LOADED∞Successfully installed module swx
+2026-11-28T06:44:05.287774314Z  [@hunterking42] Al Mamun khan (@hunterking42) Module system don't support your language
+2026-11-28T06:44:05.989517742Z AL MAMUN LOADED∞Installed whole package successfully for module system
+2026-11-28T06:44:05.99055859Z AL MAMUN LOADED∞Successfully installed module system
+2026-11-28T06:44:05.99057037Z  [@hunterking42] Al Mamun khan (@hunterking42) Module tag don't support your language
+2026-11-28T06:44:05.990574271Z AL MAMUN LOADED∞Successfully installed module tag
+2026-11-28T06:44:05.990577311Z  [@hunterking42] Al Mamun khan (@hunterking42) Module taixiu don't support your language
+2026-11-28T06:44:05.990580211Z AL MAMUN LOADED∞Successfully installed module taixiu
+2026-11-28T06:44:06.189852759Z  [@hunterking42] Al Mamun khan (@hunterking42) Module teach don't support your language
+2026-11-28T06:44:06.18988626Z AL MAMUN LOADED∞Successfully installed module teach
+2026-11-28T06:44:06.284855219Z AL MAMUN LOADED∞Installed whole package successfully for module thread
+2026-11-28T06:44:06.28488927Z AL MAMUN LOADED∞Successfully installed module thread
+2026-11-28T06:44:06.28541469Z  [@hunterking42] Al Mamun khan (@hunterking42) Module thunder don't support your language
+2026-11-28T06:44:06.285496111Z AL MAMUN LOADED∞Successfully installed module thunder
+2026-11-28T06:44:06.286427818Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't install module thunder, error: Error: Cannot find module 'canvas'
+2026-11-28T06:44:06.286435008Z Require stack:
+2026-11-28T06:44:06.286439318Z - /opt/render/project/src/Script/commands/tictactoe.js
+2026-11-28T06:44:06.286443438Z - /opt/render/project/src/Cyber.js
+2026-11-28T06:44:06.286701083Z  [@hunterking42] Al Mamun khan (@hunterking42) Module tid don't support your language
+2026-11-28T06:44:06.286722483Z AL MAMUN LOADED∞Successfully installed module tid
+2026-11-28T06:44:06.287082Z  [@hunterking42] Al Mamun khan (@hunterking42) Module tiki don't support your language
+2026-11-28T06:44:06.287211592Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't find package canvas support for module tiki, installing...
+2026-11-28T06:44:06.289978912Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't install module tiki, error: Error: spawnSync /bin/sh ENOENT
+2026-11-28T06:44:06.290359469Z  [@hunterking42] Al Mamun khan (@hunterking42) Module match don't support your language
+2026-11-28T06:44:06.29040106Z AL MAMUN LOADED∞Installed whole package successfully for module match
+2026-11-28T06:44:06.290492832Z AL MAMUN LOADED∞Successfully installed module match
+2026-11-28T06:44:06.290870119Z  [@hunterking42] Al Mamun khan (@hunterking42) Module toilet don't support your language
+2026-11-28T06:44:06.291035231Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't find package canvas support for module toilet, installing...
+2026-11-28T06:44:06.293587308Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't install module toilet, error: Error: spawnSync /bin/sh ENOENT
+2026-11-28T06:44:06.296024282Z  [@hunterking42] Al Mamun khan (@hunterking42) Module tools don't support your language
+2026-11-28T06:44:06.296448889Z AL MAMUN LOADED∞Successfully installed module tools
+2026-11-28T06:44:06.296883547Z  [@hunterking42] Al Mamun khan (@hunterking42) Module top don't support your language
+2026-11-28T06:44:06.296899828Z AL MAMUN LOADED∞Successfully installed module top
+2026-11-28T06:44:06.297241694Z  [@hunterking42] Al Mamun khan (@hunterking42) Module translate don't support your language
+2026-11-28T06:44:06.297287805Z AL MAMUN LOADED∞Installed whole package successfully for module translate
+2026-11-28T06:44:06.297330705Z AL MAMUN LOADED∞Successfully installed module translate
+2026-11-28T06:44:06.38536925Z  [@hunterking42] Al Mamun khan (@hunterking42) Module transformer don't support your language
+2026-11-28T06:44:06.385514932Z AL MAMUN LOADED∞Successfully installed module transformer
+2026-11-28T06:44:06.386094543Z  [@hunterking42] Al Mamun khan (@hunterking42) Module ar don't support your language
+2026-11-28T06:44:06.386240795Z AL MAMUN LOADED∞Installed whole package successfully for module ar
+2026-11-28T06:44:06.386312207Z AL MAMUN LOADED∞Successfully installed module ar
+2026-11-28T06:44:06.386940648Z  [@hunterking42] Al Mamun khan (@hunterking42) Module try don't support your language
+2026-11-28T06:44:06.38701224Z AL MAMUN LOADED∞Installed whole package successfully for module try
+2026-11-28T06:44:06.390565504Z AL MAMUN LOADED∞Successfully installed module try
+2026-11-28T06:44:06.390976101Z  [@hunterking42] Al Mamun khan (@hunterking42) Module tweet don't support your language
+2026-11-28T06:44:06.391815576Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't find package canvas support for module tweet, installing...
+2026-11-28T06:44:06.394705449Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't install module tweet, error: Error: spawnSync /bin/sh ENOENT
+2026-11-28T06:44:06.395070175Z  [@hunterking42] Al Mamun khan (@hunterking42) Module uid don't support your language
+2026-11-28T06:44:06.395128556Z AL MAMUN LOADED∞Successfully installed module uid
+2026-11-28T06:44:06.485042644Z  [@hunterking42] Al Mamun khan (@hunterking42) Module uid2 don't support your language
+2026-11-28T06:44:06.485078465Z AL MAMUN LOADED∞Successfully installed module uid2
+2026-11-28T06:44:06.485783308Z  [@hunterking42] Al Mamun khan (@hunterking42) Module unban don't support your language
+2026-11-28T06:44:06.485807498Z AL MAMUN LOADED∞Successfully installed module unban
+2026-11-28T06:44:06.486183295Z AL MAMUN LOADED∞Successfully installed module unsend
+2026-11-28T06:44:06.486504931Z  [@hunterking42] Al Mamun khan (@hunterking42) Module upt don't support your language
+2026-11-28T06:44:06.487077712Z AL MAMUN LOADED∞Successfully installed module upt
+2026-11-28T06:44:06.487851595Z  [@hunterking42] Al Mamun khan (@hunterking42) Module uptime don't support your language
+2026-11-28T06:44:06.487887366Z AL MAMUN LOADED∞Installed whole package successfully for module uptime
+2026-11-28T06:44:06.487915297Z AL MAMUN LOADED∞Successfully installed module uptime
+2026-11-28T06:44:06.488495917Z AL MAMUN LOADED∞Successfully installed module user
+2026-11-28T06:44:06.488980866Z  [@hunterking42] Al Mamun khan (@hunterking42) Module video don't support your language
+2026-11-28T06:44:06.489016467Z AL MAMUN LOADED∞Successfully installed module video
+2026-11-28T06:44:06.489281201Z  [@hunterking42] Al Mamun khan (@hunterking42) Module videomix don't support your language
+2026-11-28T06:44:06.489303522Z AL MAMUN LOADED∞Successfully installed module videomix
+2026-11-28T06:44:06.489629228Z  [@hunterking42] Al Mamun khan (@hunterking42) Module xvideo don't support your language
+2026-11-28T06:44:06.489645938Z AL MAMUN LOADED∞Successfully installed module xvideo
+2026-11-28T06:44:06.489993274Z  [@hunterking42] Al Mamun khan (@hunterking42) Module virgin don't support your language
+2026-11-28T06:44:06.490227829Z AL MAMUN LOADED∞Successfully installed module virgin
+2026-11-28T06:44:06.490395361Z  [@hunterking42] Al Mamun khan (@hunterking42) Module vnex don't support your language
+2026-11-28T06:44:06.490582625Z AL MAMUN LOADED∞Installed whole package successfully for module vnex
+2026-11-28T06:44:06.490634426Z AL MAMUN LOADED∞Successfully installed module vnex
+2026-11-28T06:44:06.491470631Z  [@hunterking42] Al Mamun khan (@hunterking42) Module Wallpaper don't support your language
+2026-11-28T06:44:06.491506382Z AL MAMUN LOADED∞Successfully installed module Wallpaper
+2026-11-28T06:44:06.491804917Z  [@hunterking42] Al Mamun khan (@hunterking42) Module war don't support your language
+2026-11-28T06:44:06.491842918Z AL MAMUN LOADED∞Installed whole package successfully for module war
+2026-11-28T06:44:06.491919619Z AL MAMUN LOADED∞Successfully installed module war
+2026-11-28T06:44:06.492211545Z  [@hunterking42] Al Mamun khan (@hunterking42) Module warning don't support your language
+2026-11-28T06:44:06.492247245Z AL MAMUN LOADED∞Installed whole package successfully for module warning
+2026-11-28T06:44:06.49251436Z AL MAMUN LOADED∞Successfully installed module warning
+2026-11-28T06:44:06.492818156Z  [@hunterking42] Al Mamun khan (@hunterking42) Module wasted don't support your language
+2026-11-28T06:44:06.492998729Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't find package canvas support for module wasted, installing...
+2026-11-28T06:44:06.496416061Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't install module wasted, error: Error: spawnSync /bin/sh ENOENT
+2026-11-28T06:44:06.496908559Z AL MAMUN LOADED∞Installed whole package successfully for module weather
+2026-11-28T06:44:06.497049682Z AL MAMUN LOADED∞Installed config successfully for module weather
+2026-11-28T06:44:06.497079583Z AL MAMUN LOADED∞Successfully installed module weather
+2026-11-28T06:44:06.497407448Z  [@hunterking42] Al Mamun khan (@hunterking42) Module wednesday don't support your language
+2026-11-28T06:44:06.497442659Z AL MAMUN LOADED∞Successfully installed module wednesday
+2026-11-28T06:44:06.598751154Z AL MAMUN LOADED∞Installed whole package successfully for module wiki
+2026-11-28T06:44:06.598771594Z AL MAMUN LOADED∞Successfully installed module wiki
+2026-11-28T06:44:06.685449534Z  [@hunterking42] Al Mamun khan (@hunterking42) Module wish don't support your language
+2026-11-28T06:44:06.685489804Z AL MAMUN LOADED∞Installed whole package successfully for module wish
+2026-11-28T06:44:06.685509395Z AL MAMUN LOADED∞Successfully installed module wish
+2026-11-28T06:44:06.686037334Z  [@hunterking42] Al Mamun khan (@hunterking42) Module women don't support your language
+2026-11-28T06:44:06.686057145Z AL MAMUN LOADED∞Successfully installed module women
+2026-11-28T06:44:06.686551874Z AL MAMUN LOADED∞Installed config successfully for module work
+2026-11-28T06:44:06.686616765Z AL MAMUN LOADED∞Successfully installed module work
+2026-11-28T06:44:06.686992752Z  [@hunterking42] Al Mamun khan (@hunterking42) Module 🌍 don't support your language
+2026-11-28T06:44:06.687037402Z AL MAMUN LOADED∞Installed whole package successfully for module 🌍
+2026-11-28T06:44:06.687129074Z AL MAMUN LOADED∞Successfully installed module 🌍
+2026-11-28T06:44:06.687817656Z  [@hunterking42] Al Mamun khan (@hunterking42) Module x don't support your language
+2026-11-28T06:44:06.687865927Z AL MAMUN LOADED∞Installed whole package successfully for module x
+2026-11-28T06:44:06.687924378Z AL MAMUN LOADED∞Successfully installed module x
+2026-11-28T06:44:06.688362126Z  [@hunterking42] Al Mamun khan (@hunterking42) Module xavier don't support your language
+2026-11-28T06:44:06.688394567Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't find package canvas support for module xavier, installing...
+2026-11-28T06:44:06.690944223Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't install module xavier, error: Error: spawnSync /bin/sh ENOENT
+2026-11-28T06:44:06.692102364Z AL MAMUN LOADED∞Installed whole package successfully for module xidach
+2026-11-28T06:44:06.692193106Z AL MAMUN LOADED∞Installed config successfully for module xidach
+2026-11-28T06:44:06.694373425Z AL MAMUN LOADED∞Successfully installed module xidach
+2026-11-28T06:44:06.694741122Z  [@hunterking42] Al Mamun khan (@hunterking42) Module xoa don't support your language
+2026-11-28T06:44:06.694760852Z AL MAMUN LOADED∞Successfully installed module xoa
+2026-11-28T06:44:06.695535306Z  [@hunterking42] Al Mamun khan (@hunterking42) Module yaar don't support your language
+2026-11-28T06:44:06.695552297Z AL MAMUN LOADED∞Installed whole package successfully for module yaar
+2026-11-28T06:44:06.785809961Z AL MAMUN LOADED∞Successfully installed module yaar
+2026-11-28T06:44:06.786234989Z  [@hunterking42] Al Mamun khan (@hunterking42) Module yes don't support your language
+2026-11-28T06:44:06.786413682Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't find package canvas support for module yes, installing...
+2026-11-28T06:44:06.789298314Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't install module yes, error: Error: spawnSync /bin/sh ENOENT
+2026-11-28T06:44:06.790009057Z  [@hunterking42] Al Mamun khan (@hunterking42) Module youtube don't support your language
+2026-11-28T06:44:06.790068168Z AL MAMUN LOADED∞Successfully installed module youtube
+2026-11-28T06:44:06.790402514Z  [@hunterking42] Al Mamun khan (@hunterking42) Module zuck don't support your language
+2026-11-28T06:44:06.790586288Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't find package canvas support for module zuck, installing...
+2026-11-28T06:44:06.792820578Z  [@hunterking42] Al Mamun khan (@hunterking42) Can't install module zuck, error: Error: spawnSync /bin/sh ENOENT
+2026-11-28T06:44:06.793573371Z AL MAMUN LOADED∞Installed config successfully for module adminUpdate
+2026-11-28T06:44:06.793629323Z AL MAMUN LOADED∞Successfully installed module adminUpdate
+2026-11-28T06:44:06.793906888Z AL MAMUN LOADED∞Successfully installed module antibd
+2026-11-28T06:44:06.794169612Z AL MAMUN LOADED∞Successfully installed module antijoin
+2026-11-28T06:44:06.794435627Z AL MAMUN LOADED∞Successfully installed module antiout
+2026-11-28T06:44:06.794721202Z AL MAMUN LOADED∞Successfully installed module guard
+2026-11-28T06:44:06.794984217Z AL MAMUN LOADED∞Successfully installed module autosend
+2026-11-28T06:44:06.795773591Z AL MAMUN LOADED∞Successfully installed module autosetname
+2026-11-28T06:44:06.796077907Z AL MAMUN LOADED∞Installed config successfully for module god
+2026-11-28T06:44:06.796107997Z AL MAMUN LOADED∞Successfully installed module god
+2026-11-28T06:44:06.796537975Z AL MAMUN LOADED∞Installed whole package successfully for module joinNoti
+2026-11-28T06:44:06.79682377Z AL MAMUN LOADED∞Successfully installed module joinNoti
+2026-11-28T06:44:06.797171287Z AL MAMUN LOADED∞Installed whole package successfully for module leave
+2026-11-28T06:44:06.797394991Z AL MAMUN LOADED∞Successfully installed module leave
+2026-11-28T06:44:06.797502393Z AL MAMUN LOADED∞Installed 295 module commands and 10 module events successfully 
+2026-11-28T06:44:06.797620645Z AL MAMUN LOADED∞Startup Time: 9s
+2026-11-28T06:44:06.797682766Z AL MAMUN LOADED∞
+2026-11-28T06:44:06.797687616Z ░█████╗░██╗░░░██╗██████╗░███████╗██████╗░
+2026-11-28T06:44:06.797691876Z ██╔══██╗╚██╗░██╔╝██╔══██╗██╔════╝██╔══██╗
+2026-11-28T06:44:06.797696346Z ██║░░╚═╝░╚████╔╝░██████╦╝█████╗░░██████╔╝
+2026-11-28T06:44:06.797700316Z ██║░░██╗░░╚██╔╝░░██╔══██╗██╔══╝░░██╔══██╗
+2026-11-28T06:44:06.797704486Z ╚█████╔╝░░░██║░░░██████╦╝███████╗██║░░██║
+2026-11-28T06:44:06.797708517Z ░╚════╝░░░░╚═╝░░░╚═════╝░╚══════╝╚═╝░░╚═╝ 
+2026-11-28T06:44:06.797712866Z Al Mamun khan Bot (@hunterking42)
+2026-11-28T06:44:06.797717167Z  ===== [ 8906ms ] =====
+2026-11-28T06:44:10.39457704Z ======[ MDL XIDACH LOADED SUCCESSFULLY ]======
