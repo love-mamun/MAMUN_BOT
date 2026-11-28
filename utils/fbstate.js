@@ -1,0 +1,217 @@
+const fs = require("fs");
+const path = require("path");
+
+const ENV_COOKIE_KEYS = [
+  "FB3STATE",
+  "FBSTATE",
+  "FB_APPSTATE",
+  "APPSTATE",
+  "APPSTATE_JSON",
+  "FB_COOKIE",
+  "COOKIE"
+];
+
+function normalizeCookieItem(item, nowIso) {
+  if (!item || typeof item !== "object") return null;
+  const key = String(item.key || item.name || "").trim();
+  const value = item.value !== undefined && item.value !== null ? String(item.value) : "";
+  if (!key) return null;
+
+  return {
+    key,
+    value,
+    domain: item.domain || "facebook.com",
+    path: item.path || "/",
+    hostOnly: typeof item.hostOnly === "boolean" ? item.hostOnly : false,
+    creation: item.creation || nowIso,
+    lastAccessed: item.lastAccessed || nowIso
+  };
+}
+
+function parseRawCookieString(raw, nowIso) {
+  const cookies = [];
+  const parts = raw
+    .split(/[;\r\n]+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  for (const part of parts) {
+    const eqIndex = part.indexOf("=");
+    if (eqIndex <= 0) continue;
+    const key = part.slice(0, eqIndex).trim();
+    const value = part.slice(eqIndex + 1).trim();
+    if (!key) continue;
+    cookies.push({
+      key,
+      value,
+      domain: "facebook.com",
+      path: "/",
+      hostOnly: false,
+      creation: nowIso,
+      lastAccessed: nowIso
+    });
+  }
+  return cookies;
+}
+
+function tryDecodeBase64Json(raw) {
+  if (!/^[A-Za-z0-9+/=\s]+$/.test(raw)) return null;
+  try {
+    const decoded = Buffer.from(raw.replace(/\s+/g, ""), "base64").toString("utf8").trim();
+    if (decoded.startsWith("[") || decoded.startsWith("{")) {
+      return decoded;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function parseFbState(rawInput, nowIso = new Date().toISOString()) {
+  if (typeof rawInput !== "string") {
+    throw new Error("Cookie input must be a string");
+  }
+  const trimmed = rawInput.trim();
+  if (!trimmed) {
+    throw new Error("Cookie environment variable is empty");
+  }
+
+  let candidate = trimmed;
+  if (!candidate.startsWith("[") && !candidate.startsWith("{")) {
+    const decoded = tryDecodeBase64Json(candidate);
+    if (decoded) candidate = decoded;
+  }
+
+  if (candidate.startsWith("[")) {
+    const parsed = JSON.parse(candidate);
+    if (!Array.isArray(parsed)) {
+      throw new Error("AppState JSON must be an array");
+    }
+    const normalized = parsed
+      .map((item) => normalizeCookieItem(item, nowIso))
+      .filter(Boolean);
+    if (normalized.length === 0) {
+      throw new Error("AppState JSON array contains no valid cookies");
+    }
+    return normalized;
+  }
+
+  if (candidate.startsWith("{")) {
+    const obj = JSON.parse(candidate);
+    if (Array.isArray(obj.cookies)) {
+      return parseFbState(JSON.stringify(obj.cookies), nowIso);
+    }
+    const single = normalizeCookieItem(obj, nowIso);
+    if (single) return [single];
+    throw new Error("Unsupported AppState JSON object format");
+  }
+
+  const fromString = parseRawCookieString(trimmed, nowIso);
+  if (fromString.length === 0) {
+    throw new Error("Could not parse Facebook cookies from environment variable");
+  }
+  return fromString;
+}
+
+function resolveAppStatePath(rootDir = process.cwd(), configPath = path.join(rootDir, "config.json")) {
+  let relPath = "appstate.json";
+  try {
+    if (fs.existsSync(configPath)) {
+      const cfg = JSON.parse(fs.readFileSync(configPath, "utf8"));
+      if (cfg && typeof cfg.APPSTATEPATH === "string" && cfg.APPSTATEPATH.trim()) {
+        relPath = cfg.APPSTATEPATH.trim();
+      }
+    }
+  } catch {
+    // Keep default appstate.json path if config.json is unreadable
+  }
+  return path.resolve(rootDir, relPath);
+}
+
+function hasValidAppStateFile(filePath) {
+  try {
+    if (!fs.existsSync(filePath)) return false;
+    const raw = fs.readFileSync(filePath, "utf8").trim();
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+function syncAppStateFromEnv({ env = process.env, rootDir = process.cwd(), configPath = path.join(rootDir, "config.json") } = {}) {
+  const targetPath = resolveAppStatePath(rootDir, configPath);
+
+  for (const key of ENV_COOKIE_KEYS) {
+    const val = env && typeof env[key] === "string" ? env[key].trim() : "";
+    if (!val) continue;
+
+    const cookies = parseFbState(val);
+    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+    fs.writeFileSync(targetPath, JSON.stringify(cookies, null, 2), "utf8");
+    return {
+      written: true,
+      ready: true,
+      source: key,
+      count: cookies.length,
+      targetPath
+    };
+  }
+
+  return {
+    written: false,
+    ready: hasValidAppStateFile(targetPath),
+    source: null,
+    count: 0,
+    targetPath
+  };
+}
+
+function syncConfigFromEnv({ env = process.env, configPath = path.join(process.cwd(), "config.json") } = {}) {
+  if (!fs.existsSync(configPath)) return false;
+  const raw = fs.readFileSync(configPath, "utf8");
+  const cfg = JSON.parse(raw);
+  let changed = false;
+
+  if (env.BOTNAME && env.BOTNAME.trim() && cfg.BOTNAME !== env.BOTNAME.trim()) {
+    cfg.BOTNAME = env.BOTNAME.trim();
+    changed = true;
+  }
+  if (env.PREFIX && env.PREFIX.trim() && cfg.PREFIX !== env.PREFIX.trim()) {
+    cfg.PREFIX = env.PREFIX.trim();
+    changed = true;
+  }
+  if (env.ADMINBOT && env.ADMINBOT.trim()) {
+    const adminRaw = env.ADMINBOT.trim();
+    let list = null;
+    if (adminRaw.startsWith("[")) {
+      try {
+        const parsed = JSON.parse(adminRaw);
+        if (Array.isArray(parsed)) list = parsed.map((x) => String(x).trim()).filter(Boolean);
+      } catch {
+        list = null;
+      }
+    } else {
+      list = adminRaw.split(/[\s,]+/).map((x) => x.trim()).filter(Boolean);
+    }
+    if (list && list.length > 0) {
+      cfg.ADMINBOT = list;
+      changed = true;
+    }
+  }
+
+  if (changed) {
+    fs.writeFileSync(configPath, JSON.stringify(cfg, null, 4), "utf8");
+  }
+  return changed;
+}
+
+module.exports = {
+  ENV_COOKIE_KEYS,
+  parseFbState,
+  resolveAppStatePath,
+  hasValidAppStateFile,
+  syncAppStateFromEnv,
+  syncConfigFromEnv
+};

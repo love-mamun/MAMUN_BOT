@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: al-mamun-khan-bot
+    runtime: node
+    plan: free
+    autoDeploy: true
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: FB3STATE
+        sync: false
+      - key: BOTNAME
+        value: "Al Mamun khan (@hunterking42)"
+      - key: PREFIX
+        value: "/"
+      - key: ADMINBOT
+        sync: false

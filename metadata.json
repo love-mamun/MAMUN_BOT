@@ -1,0 +1,6 @@
+{
+  "name": "ISLAMICK BOT",
+  "description": "Facebook Messenger Bot & Uptime Dashboard (CYBER BOT)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
