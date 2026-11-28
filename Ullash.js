@@ -1,14 +1,19 @@
 const { spawn } = require("child_process");
 const axios = require("axios");
 const logger = require("./utils/log");
-const { syncAppStateFromEnv, syncConfigFromEnv, ensureDatabaseModels } = require("./utils/fbstate");
+const {
+    syncAppStateFromEnv,
+    syncConfigFromEnv,
+    ensureDatabaseModels,
+    verifyFacebookSession
+} = require("./utils/fbstate");
 const { startKeepAlive } = require("./utils/keepalive");
 
 ///////////////////////////////////////////////////////////
 //========= Sync env cookie (FB3STATE) & config =========//
 ///////////////////////////////////////////////////////////
 
-let appStateStatus = { ready: false, written: false, source: null, count: 0 };
+let appStateStatus = { ready: false, written: false, source: null, count: 0, sessionStatus: "uninitialized" };
 try {
     ensureDatabaseModels(__dirname);
     syncConfigFromEnv({ env: process.env, configPath: `${__dirname}/config.json` });
@@ -36,8 +41,9 @@ let keepAliveHandle = { getState: () => ({ enabled: false, reason: "initializing
 app.get('/healthz', function (req, res) {
     res.status(200).json({
         ok: true,
-        botReady: Boolean(appStateStatus.ready),
+        botReady: Boolean(appStateStatus.ready && appStateStatus.sessionStatus !== 'session_expired' && appStateStatus.sessionStatus !== 'missing_c_user' && appStateStatus.sessionStatus !== 'missing_xs'),
         cookieSource: appStateStatus.source || (appStateStatus.ready ? 'appstate.json' : 'none'),
+        cookieStatus: appStateStatus.sessionStatus || 'unknown',
         keepAlive: keepAliveHandle.getState()
     });
 });
@@ -97,7 +103,9 @@ function findMismatchedNativeAddons() {
     return broken;
 }
 
-function startBot(message) {
+let sessionVerifiedOnce = false;
+
+async function startBot(message) {
     if (!appStateStatus.ready) {
         return;
     }
@@ -128,6 +136,19 @@ function startBot(message) {
                 logger(`Automatic rebuild error: ${err.message}`, "[ Warn ]");
                 startBot(message);
             });
+            return;
+        }
+    }
+
+    if (!sessionVerifiedOnce) {
+        sessionVerifiedOnce = true;
+        const sessionCheck = await verifyFacebookSession(appStateStatus.targetPath);
+        appStateStatus.sessionStatus = sessionCheck.reason || (sessionCheck.valid ? "ok" : "invalid");
+        if (!sessionCheck.valid) {
+            logger(
+                `${sessionCheck.message} Dashboard stays online while waiting for a fresh FB3STATE cookie.`,
+                "[ Waiting ]"
+            );
             return;
         }
     }

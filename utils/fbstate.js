@@ -11,21 +11,41 @@ const ENV_COOKIE_KEYS = [
   "COOKIE"
 ];
 
+function normalizeDomain(rawDomain) {
+  const cleaned = String(rawDomain || "facebook.com").trim().replace(/^\.+/, "");
+  return cleaned || "facebook.com";
+}
+
+function normalizeExpires(item) {
+  if (typeof item.expires === "string" && item.expires.trim()) {
+    return item.expires.trim();
+  }
+  if (typeof item.expirationDate === "number" && Number.isFinite(item.expirationDate) && item.expirationDate > 0) {
+    return new Date(item.expirationDate * 1000).toUTCString();
+  }
+  return undefined;
+}
+
 function normalizeCookieItem(item, nowIso) {
   if (!item || typeof item !== "object") return null;
   const key = String(item.key || item.name || "").trim();
   const value = item.value !== undefined && item.value !== null ? String(item.value) : "";
   if (!key) return null;
 
-  return {
+  const normalized = {
     key,
     value,
-    domain: item.domain || "facebook.com",
+    domain: normalizeDomain(item.domain),
     path: item.path || "/",
     hostOnly: typeof item.hostOnly === "boolean" ? item.hostOnly : false,
     creation: item.creation || nowIso,
     lastAccessed: item.lastAccessed || nowIso
   };
+  const expires = normalizeExpires(item);
+  if (expires) {
+    normalized.expires = expires;
+  }
+  return normalized;
 }
 
 function parseRawCookieString(raw, nowIso) {
@@ -255,6 +275,109 @@ function ensureDatabaseModels(rootDir = process.cwd()) {
   return created;
 }
 
+function validateAppStateStructure(appState) {
+  if (!Array.isArray(appState) || appState.length === 0) {
+    return { ok: false, reason: "empty_appstate", message: "AppState is empty." };
+  }
+  const userCookie = appState.find(
+    (c) => c && (c.key === "c_user" || c.key === "i_user") && typeof c.value === "string" && c.value.trim().length > 0
+  );
+  if (!userCookie) {
+    return {
+      ok: false,
+      reason: "missing_c_user",
+      message: "Facebook cookie is missing c_user/i_user. Replace FB3STATE with a fresh logged-in cookie."
+    };
+  }
+  const xsCookie = appState.find(
+    (c) => c && c.key === "xs" && typeof c.value === "string" && c.value.trim().length > 0
+  );
+  if (!xsCookie) {
+    return {
+      ok: false,
+      reason: "missing_xs",
+      message: "Facebook cookie is missing xs session token. Replace FB3STATE with a fresh logged-in cookie."
+    };
+  }
+  return { ok: true, uid: userCookie.value.trim() };
+}
+
+async function verifyFacebookSession(appStateOrPath, { timeoutMs = 12000, fcaUtils = null } = {}) {
+  let appState = appStateOrPath;
+  if (typeof appStateOrPath === "string") {
+    try {
+      if (!fs.existsSync(appStateOrPath)) {
+        return { valid: false, reason: "missing_file", message: "appstate.json file does not exist." };
+      }
+      appState = JSON.parse(fs.readFileSync(appStateOrPath, "utf8"));
+    } catch (err) {
+      return { valid: false, reason: "invalid_json", message: `Invalid appstate JSON: ${err.message}` };
+    }
+  }
+
+  const structure = validateAppStateStructure(appState);
+  if (!structure.ok) {
+    return { valid: false, reason: structure.reason, message: structure.message };
+  }
+
+  let utils = fcaUtils;
+  if (!utils) {
+    try {
+      utils = require("fca-priyansh/utils");
+    } catch {
+      return { valid: true, reason: "utils_unavailable", uid: structure.uid };
+    }
+  }
+
+  try {
+    const jar = utils.getJar();
+    for (const c of appState) {
+      const domain = normalizeDomain(c.domain);
+      const pathVal = c.path || "/";
+      const expiresPart = c.expires ? `; expires=${c.expires}` : "";
+      const str = `${c.key}=${c.value}${expiresPart}; domain=${domain}; path=${pathVal};`;
+      jar.setCookie(str, `https://www.${domain}`);
+    }
+
+    const ua =
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_10_5) AppleWebKit/603.3.8 (KHTML, like Gecko) Version/10.1.2 Safari/603.3.8";
+    const reqPromise = Promise.resolve(
+      utils.get("https://www.facebook.com/", jar, null, { userAgent: ua }, { noRef: true })
+    ).then((res) => {
+      if (typeof utils.saveCookies === "function") {
+        return utils.saveCookies(jar)(res);
+      }
+      return res;
+    });
+
+    const res = await Promise.race([
+      reqPromise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error("Session check timed out")), timeoutMs))
+    ]);
+
+    const cookies = jar.getCookies("https://www.facebook.com") || [];
+    const hasSessionUser = cookies.some((c) => {
+      const name = c.cookieString().split("=")[0];
+      return name === "c_user" || name === "i_user";
+    });
+    const finalHref = res && res.request && res.request.uri && res.request.uri.href ? res.request.uri.href : "";
+    const redirectedToLogin = finalHref.includes("facebook.com/login");
+
+    if (!hasSessionUser || redirectedToLogin) {
+      return {
+        valid: false,
+        reason: "session_expired",
+        message:
+          "Facebook rejected/expired the FB3STATE cookie (c_user/xs deleted). Log in via incognito browser, export fresh cookies, and update FB3STATE."
+      };
+    }
+
+    return { valid: true, reason: "ok", uid: structure.uid };
+  } catch (err) {
+    return { valid: true, reason: "network_skipped", uid: structure.uid, detail: err.message };
+  }
+}
+
 module.exports = {
   ENV_COOKIE_KEYS,
   parseFbState,
@@ -262,5 +385,7 @@ module.exports = {
   hasValidAppStateFile,
   syncAppStateFromEnv,
   syncConfigFromEnv,
-  ensureDatabaseModels
+  ensureDatabaseModels,
+  validateAppStateStructure,
+  verifyFacebookSession
 };

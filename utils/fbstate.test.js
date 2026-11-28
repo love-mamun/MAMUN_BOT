@@ -7,7 +7,9 @@ const {
   parseFbState,
   syncAppStateFromEnv,
   syncConfigFromEnv,
-  ensureDatabaseModels
+  ensureDatabaseModels,
+  validateAppStateStructure,
+  verifyFacebookSession
 } = require("./fbstate");
 
 test("parseFbState parses standard JSON array cookies", () => {
@@ -114,4 +116,74 @@ test("ensureDatabaseModels creates missing model files cleanly", () => {
   assert.equal(fs.existsSync(path.join(tmpDir, "includes/database/models/threads.js")), true);
   assert.equal(fs.existsSync(path.join(tmpDir, "includes/database/models/currencies.js")), true);
   assert.equal(ensureDatabaseModels(tmpDir), 0);
+});
+
+test("parseFbState strips leading dot from domain and converts expirationDate", () => {
+  const raw = JSON.stringify([
+    { name: "c_user", value: "1000123", domain: ".facebook.com", expirationDate: 1800000000 }
+  ]);
+  const parsed = parseFbState(raw, "2026-01-01T00:00:00.000Z");
+  assert.equal(parsed[0].domain, "facebook.com");
+  assert.ok(parsed[0].expires && parsed[0].expires.includes("GMT"));
+});
+
+test("validateAppStateStructure detects missing c_user or xs", () => {
+  assert.equal(validateAppStateStructure([]).reason, "empty_appstate");
+  assert.equal(validateAppStateStructure([{ key: "xs", value: "abc" }]).reason, "missing_c_user");
+  assert.equal(validateAppStateStructure([{ key: "c_user", value: "123" }]).reason, "missing_xs");
+  assert.deepEqual(
+    validateAppStateStructure([
+      { key: "c_user", value: "123" },
+      { key: "xs", value: "abc" }
+    ]),
+    { ok: true, uid: "123" }
+  );
+});
+
+test("verifyFacebookSession flags expired session when c_user is deleted by Facebook", async () => {
+  const makeMockUtils = (survivingKeys, finalHref) => ({
+    getJar() {
+      const store = new Map();
+      return {
+        setCookie(str) {
+          const [pair] = str.split(";");
+          const eq = pair.indexOf("=");
+          if (eq > 0) store.set(pair.slice(0, eq).trim(), pair.slice(eq + 1).trim());
+        },
+        getCookies() {
+          return Array.from(store.entries()).map(([k, v]) => ({
+            cookieString: () => `${k}=${v}`
+          }));
+        },
+        _replaceKeys(keys) {
+          for (const k of Array.from(store.keys())) {
+            if (!keys.includes(k)) store.delete(k);
+          }
+        }
+      };
+    },
+    async get(_url, jar) {
+      jar._replaceKeys(survivingKeys);
+      return { request: { uri: { href: finalHref } } };
+    },
+    saveCookies: () => (res) => res
+  });
+
+  const appState = [
+    { key: "c_user", value: "10001", domain: "facebook.com" },
+    { key: "xs", value: "token", domain: "facebook.com" }
+  ];
+
+  const expired = await verifyFacebookSession(appState, {
+    fcaUtils: makeMockUtils(["datr", "fr"], "https://www.facebook.com/login/")
+  });
+  assert.equal(expired.valid, false);
+  assert.equal(expired.reason, "session_expired");
+
+  const active = await verifyFacebookSession(appState, {
+    fcaUtils: makeMockUtils(["c_user", "xs"], "https://www.facebook.com/")
+  });
+  assert.equal(active.valid, true);
+  assert.equal(active.reason, "ok");
+  assert.equal(active.uid, "10001");
 });
