@@ -30,7 +30,7 @@
   },
   "homepage": "https://github.com/love-mamun/MAMU",
   "engines": {
-      "node": "20.x"
+      "node": ">=20"
   },
   "dependencies": {
       "@distube/ytdl-core": "^4.13.2",
