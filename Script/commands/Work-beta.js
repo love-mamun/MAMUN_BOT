@@ -1,117 +1,91 @@
-
 module.exports.config = {
-    name: "job",
-    version: "1.0.2",
-    hasPermssion: 0,
-    credits: "Al Mamun khan", 
-    description: "",
-    commandCategory: "Economy",
-    cooldowns: 5,
-    envConfig: {
-        cooldownTime: 5000
-    }
+  name: "job",
+  version: "1.1.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Choose a shift and earn coins",
+  commandCategory: "Economy",
+  cooldowns: 5,
+  envConfig: {
+    cooldownTime: 5000
+  }
 };
+
 module.exports.languages = {
-    
-    "en": {
-        "cooldown": "You're done, come back later: %1 minute(s) %2 second(s)."
-    }
-}
-module.exports.handleReply = async ({ event, api, handleReply, Currencies, getText }) => {
-    const { threadID, messageID, senderID } = event;
-    let data = (await Currencies.getData(senderID)).data || {};
-//random coins nhận được khi làm việc ít nhất 200
-var coinscn = Math.floor(Math.random() * 401) + 200; //random coins khi làm ở khu công nghiệp
-var coinsdv = Math.floor(Math.random() * 801) + 200; //random coins khi làm ở khu dịch vụ
-var coinsmd = Math.floor(Math.random() * 401) + 200; //random coins khi làm ở mỏ dầu
-var coinsq = Math.floor(Math.random() * 601) + 200; //random coins khi khai thác quặng
-var coinsdd = Math.floor(Math.random() * 201) + 200; //random coins khi đào đá
-var coinsdd1 = Math.floor(Math.random() * 801) + 200; //random coins khi đào đá
+  en: {
+    cooldown: "You're done for now, come back later: %1 minute(s) %2 second(s)."
+  }
+};
 
-//random things to do
-var rdcn = ['hiring staff', 'hotel administrator', 'at the power plant', 'restaurant chef', 'worker']; //random job when working in industrial park
-var work1 = rdcn[Math.floor(Math.random() * rdcn.length)];   
+module.exports.handleReply = async ({ event, api, handleReply, Currencies }) => {
+  const { threadID, messageID, senderID } = event;
+  if (handleReply.author && handleReply.author !== senderID) return;
+  const currencyData = (await Currencies.getData(senderID).catch(() => null)) || {};
+  const data = currencyData.data || {};
 
-var rddv = ['plumber', 'neighbors air conditioner repair', 'multi-level sale', 'flyer distribution', 'shipper', 'computer repair', 'tour guide', 'breastfeeding' ]; //random work when working in the service area
-var work2 = rddv[Math.floor(Math.random() * rddv.length)]; 
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const rewards = {
+    1: { pay: Math.floor(Math.random() * 401) + 200, jobs: ["assistant manager", "hotel receptionist", "power plant technician", "kitchen chef", "assembly operator"] },
+    2: { pay: Math.floor(Math.random() * 601) + 200, jobs: ["plumber", "AC technician", "delivery courier", "computer repair specialist", "tour guide", "customer support agent"] },
+    3: { pay: Math.floor(Math.random() * 501) + 200, jobs: ["refinery engineer", "pipeline inspector", "solar field technician", "energy auditor"] },
+    4: { pay: Math.floor(Math.random() * 601) + 200, jobs: ["iron ore", "copper ore", "quartz crystal", "bauxite ore"] },
+    5: { pay: Math.floor(Math.random() * 501) + 250, jobs: ["granite", "limestone", "coal seam", "emerald crystal", "silver vein"] },
+    6: { pay: Math.floor(Math.random() * 701) + 250, jobs: ["web app prototype", "mobile UI redesign", "video editing project", "data cleanup task", "brand logo suite"] }
+  };
 
-var rdmd = ['earn 13 barrels of oil', 'earn 8 barrels of oil', 'earn 9 barrels of oil', 'earn 8 barrels of oil', 'steal the oil', 'take water and pour it into oil and sell it']; //random job while working at an oil field
-var work3 = rdmd[Math.floor(Math.random() * rdmd.length)]; 
+  const choice = parseInt(String(event.body || "").trim(), 10);
+  if (isNaN(choice) || choice < 1 || choice > 6) {
+    return api.sendMessage("⚡️ Please reply with a valid option number between 1 and 6.", threadID, messageID);
+  }
 
-var rdq = ['iron ore', 'gold ore', 'coal ore', 'lead ore', 'copper ore', 'oil ore']; //random job when mining ore
-var work4 = rdq[Math.floor(Math.random() * rdq.length)]; 
+  const chosen = rewards[choice];
+  const taskName = pick(chosen.jobs);
+  try { api.unsendMessage(handleReply.messageID); } catch {}
 
-var rddd = ['diamond', 'gold', 'coal', 'emerald', 'iron', 'ordinary stone', 'lazy', 'bluestone']; //random job when digging rock
-var work5 = rddd[Math.floor(Math.random() * rddd.length)]; 
+  const messages = {
+    1: `⚡️ You worked as a ${taskName} in the industrial zone and earned ${chosen.pay}$`,
+    2: `⚡️ You worked as a ${taskName} in the service sector and earned ${chosen.pay}$`,
+    3: `⚡️ You completed a shift as ${taskName} at the energy station and earned ${chosen.pay}$`,
+    4: `⚡️ You mined ${taskName} and earned ${chosen.pay}$`,
+    5: `⚡️ You excavated ${taskName} and earned ${chosen.pay}$`,
+    6: `⚡️ You delivered a freelance ${taskName} and earned ${chosen.pay}$`
+  };
 
-var rddd1 = ['vip guest', 'patent', 'stranger', '23-year-old fool', 'stranger', 'patron', '92-year-old tycoon', '12-year-old boyi']; //random work when digging rock
-var work6 = rddd1[Math.floor(Math.random() * rddd1.length)];
+  await Currencies.increaseMoney(senderID, chosen.pay);
+  data.work2Time = Date.now();
+  await Currencies.setData(senderID, { data });
+  return api.sendMessage(messages[choice], threadID, messageID);
+};
 
+module.exports.run = async ({ event, api, Currencies, getText }) => {
+  const { threadID, messageID, senderID } = event;
+  const cooldown = (global.configModule[this.config.name] && global.configModule[this.config.name].cooldownTime) || 5000;
+  const currencyData = (await Currencies.getData(senderID).catch(() => null)) || {};
+  const data = currencyData.data || {};
 
-var msg = "";
-    switch(handleReply.type) {
-        case "choosee": {
-            
-            switch(event.body) {
-                case "1": msg = `⚡️You are working ${work1} in the industrial zone and earn ${coinscn}$` ; Currencies.increaseMoney(event.senderID, coinscn); break;             
-                case "2": msg = `⚡️You are working ${work2} in the service area and earn ${coinsdv}$`; Currencies.increaseMoney(event.senderID, coinsdv); break;
-                case "3": msg = `⚡️You ${work3} at the open oil and sell ${coinsmd}$`; Currencies.increaseMoney(event.senderID, coinsmd); break;
-                case "4": msg = `⚡️You are mining ${work4} and earn ${coinsq}$`; Currencies.increaseMoney(event.senderID, coinsq); break;
-                case "5": msg = `⚡️You can dig ${work5} and earn ${coinsdd}$` ; Currencies.increaseMoney(event.senderID, coinsdd); break;
-                case "6": msg = `⚡️You choose ${work6} and given ${coinsdd1}$ if xxx 1 night, then you agree right away :)))`; Currencies.increaseMoney(event.senderID, coinsdd1); break;
-                case "7": msg = "⚡️ Coming soon..."; break; //add case if you want 
-                default: break;
-            };
-            const choose = parseInt(event.body);
-            if (isNaN(event.body)) return api.sendMessage("⚡️Please enter 1 con number", event.threadID, event.messageID);
-            if (choose > 7 || choose < 1) return api.sendMessage("⚡️Option is not on the list.", event.threadID, event.messageID); //thay số case vào số 7
-            api.unsendMessage(handleReply.messageID);
-            if (msg == "⚡️Chưa update...") {
-                msg = "⚡️Update soon...";
-            };
-            return api.sendMessage(`${msg}`, threadID, async () => {
-            data.work2Time = Date.now();
-            await Currencies.setData(senderID, { data });
-            
-        });
+  if (data.work2Time && cooldown - (Date.now() - data.work2Time) > 0) {
+    const time = cooldown - (Date.now() - data.work2Time);
+    const minutes = Math.floor(time / 60000);
+    const seconds = Math.floor((time % 60000) / 1000);
+    return api.sendMessage(
+      getText("cooldown", minutes, seconds < 10 ? "0" + seconds : seconds),
+      threadID,
+      messageID
+    );
+  }
 
-    };
-}
-}
-module.exports.run = async ({  event, api, handleReply, Currencies, getText }) => {
-    const { threadID, messageID, senderID } = event;
-    const cooldown = global.configModule[this.config.name].cooldownTime;
-    let data = (await Currencies.getData(senderID)).data || {};
-    //cooldownTime for each receipt 
-    if (typeof data !== "undefined" && cooldown - (Date.now() - data.work2Time) > 0) {
-
-        var time = cooldown - (Date.now() - data.work2Time),
-            minutes = Math.floor(time / 60000),
-            seconds = ((time % 60000) / 1000).toFixed(0); 
-        return api.sendMessage(getText("cooldown", minutes, (seconds < 10 ? "0" + seconds : seconds)), event.threadID, event.messageID);
-    }
-    else {    
-    return api.sendMessage("Coin Earn Job Center" +
-  /*công nghiệp*/ "\n\n1. work1" +
-  /*dịch vụ*/  "\n2. work2." +
-  /*Mỏ dầu*/ "\n3. work3." +
-  /*Quặng*/ "\n4. work4" +
-  /*Đào đá*/ "\n5. work5" +
-  /*cave*/    "\n6. work6" +
-                "\n7. Update soon..." +
-                "\n\n⚡️Please reply to the message and choose by number" //add case display here ||  \n[number]. [Career]" +
-            , event.threadID, (error, info) => {
-                data.work2Time = Date.now();
-        global.client.handleReply.push({
-            type: "choosee",
-            name: this.config.name,
-            author: event.senderID,
-            messageID: info.messageID
-          })  
-        })
-    }
-}
-/*
-@credit P-SeverTeam
-@Vui lòng không đổi credit!
-*/
+  return api.sendMessage(
+    "💼 Coin Earn Job Center\n\n1. Industrial Zone\n2. Service Sector\n3. Energy Station\n4. Ore Mining\n5. Quarry Excavation\n6. Freelance Studio\n\n⚡️ Reply to this message with a number (1-6) to start!",
+    threadID,
+    (error, info) => {
+      if (error || !info) return;
+      global.client.handleReply.push({
+        type: "choosee",
+        name: this.config.name,
+        author: senderID,
+        messageID: info.messageID
+      });
+    },
+    messageID
+  );
+};

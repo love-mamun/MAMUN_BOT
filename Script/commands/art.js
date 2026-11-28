@@ -1,53 +1,50 @@
+const fs = require("fs-extra");
+const path = require("path");
+const Jimp = require("jimp");
+const { fetchImageBuffer } = require("../../utils/canvasTemplates");
+
 module.exports.config = {
- name: "art",
- version: "1.0.0",
- hasPermssion: 0,
- credits: "Al Mamun khan",
- description: "Apply AI art style (anime)",
- commandCategory: "editing",
- usages: "reply to an image",
- cooldowns: 5
+  name: "art",
+  version: "2.0.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Apply artistic illustration filter to a replied image",
+  commandCategory: "editing",
+  usages: "reply to an image",
+  cooldowns: 5
 };
 
 module.exports.run = async ({ api, event }) => {
- const axios = require('axios');
- const fs = require('fs-extra');
- const FormData = require('form-data');
- const path = __dirname + `/cache/artify.jpg`;
+  const { messageReply, threadID, messageID } = event;
+  if (!messageReply || !Array.isArray(messageReply.attachments) || messageReply.attachments.length === 0) {
+    return api.sendMessage("❌ অনুগ্রহ করে কোনো একটি ছবির রিপ্লাই দিন।", threadID, messageID);
+  }
 
- const { messageReply, threadID, messageID } = event;
+  const url = messageReply.attachments[0].url;
+  const cacheDir = path.join(__dirname, "cache");
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const outPath = path.join(cacheDir, `artify_${Date.now()}.jpg`);
 
- if (!messageReply || !messageReply.attachments || messageReply.attachments.length === 0) {
- return api.sendMessage("❌ অনুগ্রহ করে কোনো একটি ছবির রিপ্লাই দিন।", threadID, messageID);
- }
+  try {
+    const buf = await fetchImageBuffer(url);
+    const image = await Jimp.read(buf);
+    image
+      .posterize(7)
+      .contrast(0.22)
+      .color([{ apply: "saturate", params: [35] }]);
+    await image.writeAsync(outPath);
 
- const url = messageReply.attachments[0].url;
-
- try {
- // ডাউনলোড করে লোকাল সেভ
- const response = await axios.get(url, { responseType: "arraybuffer" });
- fs.writeFileSync(path, Buffer.from(response.data, "utf-8"));
-
- // ফর্ম ডেটা তৈরি করে API তে পাঠানো
- const form = new FormData();
- form.append("image", fs.createReadStream(path));
-
- const apiRes = await axios.post(
- "https://art-api-97wn.onrender.com/artify?style=anime",
- form,
- { headers: form.getHeaders(), responseType: "arraybuffer" }
- );
-
- // রেসপন্স সেভ করে পাঠানো
- fs.writeFileSync(path, apiRes.data);
-
- api.sendMessage({
- body: "✅ AI artify করা হয়েছে!",
- attachment: fs.createReadStream(path)
- }, threadID, () => fs.unlinkSync(path), messageID);
-
- } catch (err) {
- console.error(err);
- api.sendMessage("❌ কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।", threadID, messageID);
- }
+    return api.sendMessage(
+      {
+        body: "✅ Artistic illustration effect applied!",
+        attachment: fs.createReadStream(outPath)
+      },
+      threadID,
+      () => { try { fs.unlinkSync(outPath); } catch {} },
+      messageID
+    );
+  } catch (err) {
+    try { fs.unlinkSync(outPath); } catch {}
+    return api.sendMessage(`❌ কিছু একটা ভুল হয়েছে: ${err.message}`, threadID, messageID);
+  }
 };

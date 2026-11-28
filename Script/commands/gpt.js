@@ -1,41 +1,40 @@
-const axios = require('axios');
+const gemini = require("../../utils/gemini");
 
 module.exports.config = {
- name: "gpt",
- version: "1.0",
- hasPermission: 0,
- credits: "Al Mamun khan",
- usePrefix: false,
- description: "M H BD AI",
- commandCategory: "General",
- cooldowns: 2,
+  name: "gpt",
+  version: "2.0.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  usePrefix: false,
+  description: "Ask Gemini-powered AI assistant",
+  commandCategory: "General",
+  usages: "gpt [question]",
+  cooldowns: 2
 };
 
-const API_SERVER_URL = 'https://sensui-useless-apis.codersensui.repl.co/api/tools/ai';
-
 module.exports.run = async ({ api, event, args }) => {
- try {
- const question = args.join(' ');
+  const question =
+    args.join(" ").trim() ||
+    (event.messageReply && event.messageReply.body ? event.messageReply.body.trim() : "");
 
- if (!question) {
- return api.sendMessage("আপনার প্রশ্ন টি gpt লিখে অ্যাড করুন: 📝", event.threadID);
- }
+  if (!question) {
+    return api.sendMessage("আপনার প্রশ্নটি gpt লিখে অ্যাড করুন: 📝", event.threadID, event.messageID);
+  }
 
- const response = await axios.get(`${API_SERVER_URL}?question=${encodeURIComponent(question)}`);
-
- if (response.data.error) {
- return api.sendMessage("Oops! The AI encountered an error. Please try again later.", event.threadID);
- }
-
- const answer = response.data.answer;
-
- if (answer) {
- api.sendMessage(`${global.config.BOTNAME}\n𝐓𝐡𝐢𝐬 𝐢𝐬 𝐦𝐲 𝐀𝐧𝐬𝐰𝐞𝐫🙆‍♂️😌\n\n${answer}`, event.threadID);
- } else {
- api.sendMessage("There's something wrong. Please try again...", event.threadID);
- }
- } catch (error) {
- console.error('Error fetching response:', error);
- api.sendMessage("Error fetching response.", event.threadID);
- }
+  try {
+    const answer = await gemini.generateText(question, {
+      systemInstruction: "You are a helpful, concise bilingual Bangla and English assistant for MAMUN_BOT."
+    });
+    return api.sendMessage(
+      `${global.config.BOTNAME || "MAMUN_BOT"}\n🤖 𝗔𝗻𝘀𝘄𝗲𝗿:\n\n${answer}`,
+      event.threadID,
+      event.messageID
+    );
+  } catch (error) {
+    return api.sendMessage(
+      `⚠️ AI could not answer right now: ${error.message}`,
+      event.threadID,
+      event.messageID
+    );
+  }
 };

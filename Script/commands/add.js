@@ -1,40 +1,54 @@
-const axios = require('axios');
+const axios = require("axios");
 
 module.exports.config = {
- name: "add",
- version: "1.0.0",
- hasPermission: 0,
- credits: "Al Mamun khan",
- description: "Send a random sad video",
- commandCategory: "media",
- usages: "",
- cooldowns: 5
+  name: "add",
+  version: "1.1.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Submit a SFW clip URL to the shared video collection",
+  commandCategory: "media",
+  usages: "[reply to video] [name]",
+  cooldowns: 5
 };
 
 module.exports.run = async ({ api, event, args }) => {
- try {
- const imageUrl = event.messageReply.attachments[0].url;
- const videoName = args.join(" ").trim(); 
+  try {
+    const imageUrl =
+      event.messageReply &&
+      Array.isArray(event.messageReply.attachments) &&
+      event.messageReply.attachments[0] &&
+      event.messageReply.attachments[0].url;
+    if (!imageUrl) {
+      return api.sendMessage("❌ Please reply to a video or image attachment first.", event.threadID, event.messageID);
+    }
 
- if (!videoName) {
- return api.sendMessage("Please provide a name for the video.", event.threadID, event.messageID);
- }
- const apis1 = await axios.get('https://raw.githubusercontent.com/shaonproject/Shaon/main/api.json')
- const Shaon1 = apis1.data.imgur
- 
+    const videoName = args.join(" ").trim();
+    if (!videoName) {
+      return api.sendMessage("Please provide a name for the video.", event.threadID, event.messageID);
+    }
 
- const imgurResponse = await axios.get(`${Shaon1}/imgur?link=${encodeURIComponent(imageUrl)}`);
- const imgurLink = imgurResponse.data.uploaded.image;
- 
- const apis = await axios.get('https://raw.githubusercontent.com/shaonproject/Shaon/main/api.json');
- const Shaon = apis.data.api;
+    const apisRes = await axios.get("https://raw.githubusercontent.com/shaonproject/Shaon/main/api.json", { timeout: 8000 });
+    const uploadBase = apisRes.data && apisRes.data.imgur;
+    const apiBase = apisRes.data && apisRes.data.api;
+    if (!uploadBase || !apiBase) {
+      throw new Error("Video registry endpoints unavailable.");
+    }
 
- const response = await axios.get(`${Shaon}/video/random?name=${encodeURIComponent(videoName)}&url=${encodeURIComponent(imgurLink)}`);
- 
- api.sendMessage(`💌MESSAGE: URL ADDED SUCCESSFULLY\n🟡NAME: ${response.data.name}\n🖇️URL: ${response.data.url}`, event.threadID, event.messageID);
+    const imgurResponse = await axios.get(`${uploadBase}/imgur?link=${encodeURIComponent(imageUrl)}`, { timeout: 15000 });
+    const imgurLink = imgurResponse.data && imgurResponse.data.uploaded && imgurResponse.data.uploaded.image;
+    if (!imgurLink) throw new Error("Failed to host media link.");
 
- } catch (e) {
- console.log(e);
- api.sendMessage(`An error occurred: ${e.message}`, event.threadID, event.messageID);
- }
+    const response = await axios.get(
+      `${apiBase}/video/random?name=${encodeURIComponent(videoName)}&url=${encodeURIComponent(imgurLink)}`,
+      { timeout: 10000 }
+    );
+
+    return api.sendMessage(
+      `💌 URL ADDED SUCCESSFULLY\n🟡 NAME: ${response.data.name || videoName}\n🖇️ URL: ${response.data.url || imgurLink}`,
+      event.threadID,
+      event.messageID
+    );
+  } catch (e) {
+    return api.sendMessage(`An error occurred: ${e.message}`, event.threadID, event.messageID);
+  }
 };

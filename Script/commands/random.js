@@ -1,39 +1,59 @@
+const axios = require("axios");
+const fs = require("fs");
+const path = require("path");
+const { downloadMedia } = require("../../utils/youtube");
+
 module.exports.config = {
   name: "random",
-  version: "11.9.7",
+  version: "12.0.0",
   hasPermssion: 0,
   credits: "Al Mamun khan",
-  description: "random love story video",
+  description: "Send a random clean short video clip",
   commandCategory: "video",
   usages: "random",
-  cooldowns: 30,
+  cooldowns: 15
 };
 
 module.exports.run = async function ({ api, event }) {
-  const axios = require("axios");
-  const request = require("request");
-  const fs = require("fs");
+  const cacheDir = path.join(__dirname, "cache");
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const filePath = path.join(cacheDir, `random_${Date.now()}.mp4`);
 
-  const apis = await axios.get("https://raw.githubusercontent.com/shaonproject/Shaon/main/api.json");
-  const videoBase = apis.data.api;
-  const endpoints = [`${videoBase}/video/random`];
-  const chosenUrl = endpoints[Math.floor(Math.random() * endpoints.length)];
+  try {
+    const apis = await axios.get("https://raw.githubusercontent.com/shaonproject/Shaon/main/api.json", { timeout: 8000 });
+    const videoBase = apis.data && apis.data.api;
+    if (videoBase) {
+      const res = await axios.get(`${videoBase}/video/random`, { timeout: 10000 });
+      if (res.data && res.data.url) {
+        const videoBuf = await axios.get(res.data.url, { responseType: "arraybuffer", timeout: 15000 });
+        fs.writeFileSync(filePath, Buffer.from(videoBuf.data));
+        return api.sendMessage(
+          {
+            body: `🎬 𝐑𝐀𝐍𝐃𝐎𝐌 𝐌𝐈𝐗\nAdded by: [${res.data.name || "Community"}]\nTotal: ${res.data.count || "-"}\n\nAl Mamun khan (@hunterking42)`,
+            attachment: fs.createReadStream(filePath)
+          },
+          event.threadID,
+          () => { try { fs.unlinkSync(filePath); } catch {} },
+          event.messageID
+        );
+      }
+    }
+  } catch {
+    // Fall back to utils/youtube.js
+  }
 
-  axios.get(chosenUrl).then((res) => {
-    const count = res.data.count;
-    const name = res.data.name;
-    const filePath = __dirname + "/cache/random.mp4";
-    const callback = function () {
-      api.sendMessage(
-        {
-          body: `𝐒𝐏𝐀𝐘𝐒𝐇𝐄𝐀𝐋 𝐑𝐀𝐍𝐃𝐎𝐌 𝐌𝐈𝐗 \nAdded by: [${name}]\n𝚃𝙾𝚃𝙰𝙻 𝚅𝙸𝙳𝙴𝙾: ${count}...🎬\n\n｢𝐀𝐥 𝐌𝐚𝐦𝐮𝐧 𝐤𝐡𝐚𝐧 (@hunterking42)｣`,
-          attachment: fs.createReadStream(filePath),
-        },
+  try {
+    const res = await downloadMedia({ queryOrUrl: "bangla lofi aesthetic short status", mode: "video", outDir: cacheDir });
+    if (res.ok && res.filePath) {
+      return api.sendMessage(
+        { body: `🎬 ${res.meta.title}`, attachment: fs.createReadStream(res.filePath) },
         event.threadID,
-        () => fs.unlinkSync(filePath),
+        () => { try { fs.unlinkSync(res.filePath); } catch {} },
         event.messageID
       );
-    };
-    request(res.data.url).pipe(fs.createWriteStream(filePath)).on("close", callback);
-  });
+    }
+    return api.sendMessage(`🎬 ${res.meta.title}\n🔗 ${res.meta.url}`, event.threadID, event.messageID);
+  } catch (err) {
+    return api.sendMessage(`❌ Unable to fetch random clip right now: ${err.message}`, event.threadID, event.messageID);
+  }
 };

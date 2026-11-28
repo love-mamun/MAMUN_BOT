@@ -1,45 +1,75 @@
-const axios = require("axios");
+const fs = require("fs");
+const path = require("path");
+const { fetchImageBuffer } = require("../../utils/canvasTemplates");
 
 module.exports.config = {
- name: "flux",
- version: "2.0",
- hasPermssion: 0,
- credits: "Al Mamun khan",
- description: "Flux Image Generator",
- commandCategory: "𝗜𝗠𝗔𝗚𝗘 𝗚𝗘𝗡𝗘𝗥𝗔𝗧𝗢𝗥",
- usage: "{pn} [prompt] --ratio 1024x1024\n{pn} [prompt]",
- countDown: 15,
+  name: "flux",
+  version: "2.1.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Flux SFW Image Generator",
+  commandCategory: "𝗜𝗠𝗔𝗚𝗘 𝗚𝗘𝗡𝗘𝗥𝗔𝗧𝗢𝗥",
+  usages: "{pn} [prompt] --ratio 16:9",
+  cooldowns: 15
 };
 
+const NSFW_BLOCK = /\b(nsfw|nude|naked|porn|sex|hentai|erotic|bikini|lingerie|boobs|dick|pussy)\b/i;
+
+function ratioToSize(ratio) {
+  const map = {
+    "1:1": [1024, 1024],
+    "16:9": [1280, 720],
+    "9:16": [720, 1280],
+    "4:3": [1024, 768],
+    "3:4": [768, 1024],
+    "1024x1024": [1024, 1024]
+  };
+  return map[ratio] || [1024, 1024];
+}
+
 module.exports.run = async ({ event, args, api }) => {
- const dipto = "https://www.noobs-api.rf.gd/dipto";
+  const raw = args.join(" ").trim();
+  if (!raw) {
+    return api.sendMessage("Please provide an image prompt (e.g. flux futuristic Dhaka skyline --ratio 16:9).", event.threadID, event.messageID);
+  }
+  if (NSFW_BLOCK.test(raw)) {
+    return api.sendMessage("⚠️ NSFW / 18+ image prompts are blocked.", event.threadID, event.messageID);
+  }
 
- try {
- const prompt = args.join(" ");
- const [prompt2, ratio = "1:1"] = prompt.includes("--ratio")
- ? prompt.split("--ratio").map(s => s.trim())
- : [prompt, "1:1"];
+  const [prompt, ratio = "1:1"] = raw.includes("--ratio")
+    ? raw.split("--ratio").map((s) => s.trim())
+    : [raw, "1:1"];
+  const [width, height] = ratioToSize(ratio);
 
- const startTime = Date.now();
+  const cacheDir = path.join(__dirname, "cache");
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const outPath = path.join(cacheDir, `flux_${Date.now()}.jpg`);
 
- const waitMessage = await api.sendMessage("Generating image, please wait... 😘", event.threadID);
- api.setMessageReaction("⌛", event.messageID, () => {}, true);
+  const startTime = Date.now();
+  const waitMessage = await api.sendMessage("Generating SFW image, please wait... ✨", event.threadID);
+  api.setMessageReaction("⌛", event.messageID, () => {}, true);
 
- const apiurl = `${dipto}/flux?prompt=${encodeURIComponent(prompt2)}&ratio=${encodeURIComponent(ratio)}`;
- const response = await axios.get(apiurl, { responseType: "stream" });
+  try {
+    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${width}&height=${height}&nologo=true&safe=true&model=flux`;
+    const buf = await fetchImageBuffer(url);
+    fs.writeFileSync(outPath, buf);
+    const timeTaken = ((Date.now() - startTime) / 1000).toFixed(2);
+    api.setMessageReaction("✅", event.messageID, () => {}, true);
+    if (waitMessage && waitMessage.messageID) {
+      try { api.unsendMessage(waitMessage.messageID); } catch {}
+    }
 
- const timeTaken = ((Date.now() - startTime) / 1000).toFixed(2);
-
- api.setMessageReaction("✅", event.messageID, () => {}, true);
- api.unsendMessage(waitMessage.messageID);
-
- api.sendMessage({
- body: `Here's your image (Generated in ${timeTaken} seconds)`,
- attachment: response.data,
- }, event.threadID, event.messageID);
-
- } catch (e) {
- console.error(e);
- api.sendMessage("Error: " + e.message, event.threadID, event.messageID);
- }
+    return api.sendMessage(
+      {
+        body: `Here's your image (${width}x${height} in ${timeTaken}s)`,
+        attachment: fs.createReadStream(outPath)
+      },
+      event.threadID,
+      () => { try { fs.unlinkSync(outPath); } catch {} },
+      event.messageID
+    );
+  } catch (e) {
+    api.setMessageReaction("❌", event.messageID, () => {}, true);
+    return api.sendMessage(`Error generating image: ${e.message}`, event.threadID, event.messageID);
+  }
 };

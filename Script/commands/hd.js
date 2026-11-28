@@ -1,48 +1,63 @@
-const axios = require('axios');
-const fs = require('fs-extra');
+const fs = require("fs-extra");
+const path = require("path");
+const { enhanceImageLocal } = require("../../utils/canvasTemplates");
 
 module.exports.config = {
   name: "hd",
-  version: "2.2",
+  version: "3.0",
   hasPermssion: 0,
   credits: "Al Mamun khan",
-  description: "hd",
+  description: "Enhance photo quality to HD",
   commandCategory: "no prefix",
-  usages: "Reply to a photo to enhance image ",
-  cooldowns: 2,
+  usages: "Reply to a photo to enhance image",
+  cooldowns: 2
 };
 
-module.exports.handleEvent = async function ({ api, event }) {
-  if (!(event.body.indexOf("hd") === 0 || event.body.indexOf("Hd") === 0)) return;
-  const args = event.body.split(/\s+/);
-  args.shift();
+async function processHd(api, event, args = []) {
+  const { threadID, messageID, messageReply } = event;
+  const photoUrl =
+    (messageReply &&
+      Array.isArray(messageReply.attachments) &&
+      messageReply.attachments[0] &&
+      messageReply.attachments[0].url) ||
+    args.join(" ").trim();
 
-  const pathie = __dirname + `/cache/zombie.jpg`;
-  const { threadID, messageID } = event;
-
-  const photoUrl = event.messageReply.attachments[0] ? event.messageReply.attachments[0].url : args.join(" ");
-
-  if (!photoUrl) {
-    api.sendMessage("•┄┅════❁🌺❁════┅┄•\n\nআসসালামু আলাইকুম-!!🖤💫\nআপনি যেই ছবি HD করতে চান সেই ছবি টি দিয়ে রিপ্লাই sms দিন\n\n•┄┅════❁🌺❁════┅┄•", threadID, messageID);
-    return;
+  if (!photoUrl || !/^https?:\/\//i.test(photoUrl)) {
+    return api.sendMessage(
+      "•┄┅════❁🌺❁════┅┄•\nআসসালামু আলাইকুম-!!🖤💫\nযে ছবিটি HD করতে চান সেই ছবিতে রিপ্লাই দিয়ে hd লিখুন।\n•┄┅════❁🌺❁════┅┄•",
+      threadID,
+      messageID
+    );
   }
 
-  api.sendMessage("╭•┄┅════❁🌺❁════┅┄•╮\n\n অপেক্ষা করুন আপনার  ছোবি টি HD তে রুপান্তরিত করা হচ্ছে-!!⌛\n\n╰•┄┅════❁🌺❁════┅┄•╯", threadID, async () => {
-    try {
-      const response = await axios.get(`https://code-merge-api-hazeyy01.replit.app/api/try/remini?url=${encodeURIComponent(photoUrl)}`);
-      const processedImageURL = response.data.image_data;
-      const img = (await axios.get(processedImageURL, { responseType: "arraybuffer" })).data;
+  const cacheDir = path.join(__dirname, "cache");
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const outPath = path.join(cacheDir, `hd_${Date.now()}.jpg`);
 
-      fs.writeFileSync(pathie, Buffer.from(img, 'binary'));
+  try {
+    await enhanceImageLocal(photoUrl, outPath);
+    return api.sendMessage(
+      {
+        body: "╭•┄┅════❁🌺❁════┅┄•╮\nআপনার ছবিটি HD তে রূপান্তরিত করা হলো ✨\n╰•┄┅════❁🌺❁════┅┄•╯",
+        attachment: fs.createReadStream(outPath)
+      },
+      threadID,
+      () => { try { fs.unlinkSync(outPath); } catch {} },
+      messageID
+    );
+  } catch (error) {
+    return api.sendMessage(`Error processing image: ${error.message}`, threadID, messageID);
+  }
+}
 
-      api.sendMessage({
-        body: "╭•┄┅════❁🌺❁════┅┄•╮\n\nআপনার ছবি টি HD তে  পরিবর্তন করা হলো\n\n╰•┄┅════❁🌺❁════┅┄•╯",
-        attachment: fs.createReadStream(pathie)
-      }, threadID, () => fs.unlinkSync(pathie), messageID);
-    } catch (error) {
-      api.sendMessage(` 𝖤𝗋𝗋𝗈𝗋 𝗉𝗋𝗈𝖼𝖾𝗌𝗌𝗂𝗇𝗀 𝗂𝗆𝖺𝗀𝖾: ${error}`, threadID, messageID);
-    }
-  });
+module.exports.handleEvent = async function ({ api, event }) {
+  if (!event.body || typeof event.body !== "string") return;
+  const trimmed = event.body.trim();
+  if (!/^hd(\s|$)/i.test(trimmed)) return;
+  const parts = trimmed.split(/\s+/).slice(1);
+  return processHd(api, event, parts);
 };
 
-module.exports.run = async function ({ api, event }) {};
+module.exports.run = async function ({ api, event, args }) {
+  return processHd(api, event, args);
+};

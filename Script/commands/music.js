@@ -1,36 +1,28 @@
-const axios = require("axios");
 const fs = require("fs");
 const path = require("path");
-const ytSearch = require("yt-search");
+const { downloadMedia } = require("../../utils/youtube");
 
 module.exports = {
   config: {
     name: "music",
-    version: "1.0.3",
+    version: "2.0.0",
     hasPermssion: 0,
     credits: "Al Mamun khan",
-    description: "Download YouTube song from keyword search and link",
+    description: "Download YouTube song/video from keyword search or link",
     commandCategory: "Media",
-    usages: "[songName] [type]",
-    cooldowns: 5,
-    dependencies: {
-      "node-fetch": "",
-      "yt-search": "",
-    },
+    usages: "[songName] [audio|video]",
+    cooldowns: 5
   },
 
   run: async function ({ api, event, args }) {
-    let songName, type;
-
-    if (
-      args.length > 1 &&
-      (args[args.length - 1] === "audio" || args[args.length - 1] === "video")
-    ) {
-      type = args.pop();
-      songName = args.join(" ");
-    } else {
-      songName = args.join(" ");
-      type = "audio";
+    const tokens = [...args];
+    let type = "audio";
+    if (tokens.length > 1 && ["audio", "video"].includes(tokens[tokens.length - 1].toLowerCase())) {
+      type = tokens.pop().toLowerCase();
+    }
+    const songName = tokens.join(" ").trim();
+    if (!songName) {
+      return api.sendMessage("❌ Please enter a song name or YouTube URL.", event.threadID, event.messageID);
     }
 
     const processingMessage = await api.sendMessage(
@@ -40,68 +32,50 @@ module.exports = {
       event.messageID
     );
 
+    const cacheDir = path.join(__dirname, "cache");
+    fs.mkdirSync(cacheDir, { recursive: true });
+
     try {
-      const searchResults = await ytSearch(songName);
-      if (!searchResults || !searchResults.videos.length) {
-        throw new Error("No results found for your search query.");
-      }
-
-      const topResult = searchResults.videos[0];
-      const videoId = topResult.videoId;
-
-      const apiKey = "priyansh-here";
-      const apiUrl = `https://priyansh-ai.onrender.com/youtube?id=${videoId}&type=${type}&apikey=${apiKey}`;
-
       api.setMessageReaction("⌛", event.messageID, () => {}, true);
+      const res = await downloadMedia({ queryOrUrl: songName, mode: type, outDir: cacheDir });
 
-      const downloadResponse = await axios.get(apiUrl);
-      const downloadUrl = downloadResponse.data.downloadUrl;
-
-      const safeTitle = topResult.title.replace(/[^a-zA-Z0-9 \-_]/g, "");
-      const filename = `${safeTitle}.${type === "audio" ? "mp3" : "mp4"}`;
-      const downloadPath = path.join(__dirname, "cache", filename);
-
-      if (!fs.existsSync(path.dirname(downloadPath))) {
-        fs.mkdirSync(path.dirname(downloadPath), { recursive: true });
+      if (res.ok && res.filePath) {
+        api.setMessageReaction("✅", event.messageID, () => {}, true);
+        return api.sendMessage(
+          {
+            attachment: fs.createReadStream(res.filePath),
+            body: `🖤 Title: ${res.meta.title}\n🎧 Mode: ${type === "audio" ? "Audio" : "Video"} (${res.source === "soundcloud-fallback" ? "Audio Mirror" : "YouTube"})`
+          },
+          event.threadID,
+          () => {
+            try { fs.unlinkSync(res.filePath); } catch {}
+            if (processingMessage && processingMessage.messageID) {
+              try { api.unsendMessage(processingMessage.messageID); } catch {}
+            }
+          },
+          event.messageID
+        );
       }
 
-      const response = await axios({
-        url: downloadUrl,
-        method: "GET",
-        responseType: "stream",
-      });
-
-      const fileStream = fs.createWriteStream(downloadPath);
-      response.data.pipe(fileStream);
-
-      await new Promise((resolve, reject) => {
-        fileStream.on("finish", resolve);
-        fileStream.on("error", reject);
-      });
-
-      api.setMessageReaction("✅", event.messageID, () => {}, true);
-
-      await api.sendMessage(
-        {
-          attachment: fs.createReadStream(downloadPath),
-          body: `🖤 Title: ${topResult.title}\n\n Here is your ${
-            type === "audio" ? "audio" : "video"
-          } 🎧:`,
-        },
+      api.setMessageReaction("⚠️", event.messageID, () => {}, true);
+      const msg = `⚠️ Direct ${type} stream unavailable without YOUTUBE_COOKIES.\n🖤 Title: ${res.meta.title}\n🔗 Link: ${res.meta.url}`;
+      return api.sendMessage(
+        res.thumbnailPath ? { body: msg, attachment: fs.createReadStream(res.thumbnailPath) } : msg,
         event.threadID,
         () => {
-          fs.unlinkSync(downloadPath);
-          api.unsendMessage(processingMessage.messageID);
+          if (res.thumbnailPath) try { fs.unlinkSync(res.thumbnailPath); } catch {}
+          if (processingMessage && processingMessage.messageID) {
+            try { api.unsendMessage(processingMessage.messageID); } catch {}
+          }
         },
         event.messageID
       );
     } catch (error) {
-      console.error(`Failed to download and send song: ${error.message}`);
-      api.sendMessage(
+      return api.sendMessage(
         `Failed to download song: ${error.message}`,
         event.threadID,
         event.messageID
       );
     }
-  },
+  }
 };

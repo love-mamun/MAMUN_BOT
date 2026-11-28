@@ -1,23 +1,41 @@
+const axios = require("axios");
+
 module.exports.config = {
- name: "imgur",
- version: "1.0.0", 
- hasPermssion: 0,
- credits: "Al Mamun khan",
- description: "create your video link",
- commandCategory: "other", 
- usages: "[tag]", 
- cooldowns: 0,
+  name: "imgur",
+  version: "1.1.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Upload image or video attachment to Imgur URL",
+  commandCategory: "other",
+  usages: "[reply to photo/video | url]",
+  cooldowns: 2
 };
 
-module.exports.run = async ({ api, event }) => {
-const axios = global.nodemodule['axios'];
+module.exports.run = async ({ api, event, args }) => {
+  const mediaUrl =
+    (event.messageReply &&
+      Array.isArray(event.messageReply.attachments) &&
+      event.messageReply.attachments[0] &&
+      event.messageReply.attachments[0].url) ||
+    args.join(" ").trim();
 
-const apis = await axios.get('https://raw.githubusercontent.com/shaonproject/Shaon/main/api.json')
- const Shaon = apis.data.imgur
- 
-var linkanh = event.messageReply.attachments[0].url || args.join(" ");
- if(!linkanh) return api.sendMessage('╭•┄┅══❁🌺❁══┅┄•╮\n\n আসসালামু আলাইকুম-!!🖤💫\n আপনি যেই ছোবি টাকে Imgur link বানাতে চান সেই ছোবি টা imgur লিখে রিপ্লাই করুন \n\n╰•┄┅══❁🌺❁══┅┄•╯', event.threadID, event.messageID)
-const res = await axios.get(`${Shaon}/imgur?link=${encodeURIComponent(linkanh)}`); 
-var img = res.data.uploaded.image;
- return api.sendMessage(`"${img}",`, event.threadID, event.messageID);
-}
+  if (!mediaUrl || !/^https?:\/\//i.test(mediaUrl)) {
+    return api.sendMessage(
+      "╭•┄┅══❁🌺❁══┅┄•╮\n আসসালামু আলাইকুম-!!🖤💫\n যে ছবি বা ভিডিওকে Imgur লিংক বানাতে চান সেটিতে রিপ্লাই দিয়ে imgur লিখুন অথবা সরাসরি লিংক দিন।\n╰•┄┅══❁🌺❁══┅┄•╯",
+      event.threadID,
+      event.messageID
+    );
+  }
+
+  try {
+    const apis = await axios.get("https://raw.githubusercontent.com/shaonproject/Shaon/main/api.json", { timeout: 8000 });
+    const uploadBase = apis.data && apis.data.imgur;
+    if (!uploadBase) throw new Error("Upload endpoint unavailable.");
+    const res = await axios.get(`${uploadBase}/imgur?link=${encodeURIComponent(mediaUrl)}`, { timeout: 15000 });
+    const img = res.data && res.data.uploaded && res.data.uploaded.image;
+    if (!img) throw new Error("Imgur upload returned empty link.");
+    return api.sendMessage(img, event.threadID, event.messageID);
+  } catch (err) {
+    return api.sendMessage(`❌ Imgur upload failed right now: ${err.message}`, event.threadID, event.messageID);
+  }
+};

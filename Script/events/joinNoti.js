@@ -1,89 +1,105 @@
+const fs = require("fs-extra");
+const path = require("path");
+const { getBrandBannerPath } = require("../../utils/canvasTemplates");
+
 module.exports.config = {
-    name: "joinNoti",
-    eventType: ["log:subscribe"],
-    version: "1.0.1",
-    credits: "Al Mamun khan",
-    description: "Notification of bots or people entering groups with random gif/photo/video",
-    dependencies: {
-        "fs-extra": "",
-        "path": "",
-        "pidusage": ""
-    }
+  name: "joinNoti",
+  eventType: ["log:subscribe"],
+  version: "1.1.0",
+  credits: "Al Mamun khan",
+  description: "Notification of bots or people entering groups with welcome card",
+  dependencies: {
+    "fs-extra": "",
+    path: ""
+  }
 };
- 
+
 module.exports.onLoad = function () {
-    const { existsSync, mkdirSync } = global.nodemodule["fs-extra"];
-    const { join } = global.nodemodule["path"];
- 
-    const path = join(__dirname, "cache", "joinvideo");
-    if (existsSync(path)) mkdirSync(path, { recursive: true }); 
- 
-    const path2 = join(__dirname, "cache", "joinvideo", "randomgif");
-    if (!existsSync(path2)) mkdirSync(path2, { recursive: true });
- 
-    return;
-}
- 
- 
-module.exports.run = async function({ api, event }) {
-    const { join } = global.nodemodule["path"];
-    const { threadID } = event;
-    if (event.logMessageData.addedParticipants.some(i => i.userFbId == api.getCurrentUserID())) {
-        api.changeNickname(`[ ${global.config.PREFIX} ] • ${(!global.config.BOTNAME) ? " " : global.config.BOTNAME}`, threadID, api.getCurrentUserID());
-        const fs = require("fs");
-        return api.sendMessage("", event.threadID, () => api.sendMessage({body: `╭•┄┅═══❁🌺❁═══┅┄•╮\n   আসসালামু আলাইকুম-!!🖤💫\n╰•┄┅═══❁🌺❁═══┅┄•╯
+  const dir1 = path.join(__dirname, "cache", "joinvideo");
+  const dir2 = path.join(dir1, "randomgif");
+  fs.mkdirSync(dir2, { recursive: true });
+};
 
-________________________
+module.exports.run = async function ({ api, event }) {
+  const { threadID } = event;
+  const prefix = global.config.PREFIX || "/";
+  const botName = global.config.BOTNAME || "Al Mamun khan (@hunterking42)";
+  const added = (event.logMessageData && event.logMessageData.addedParticipants) || [];
+  const banner = getBrandBannerPath();
 
-𝐓𝐡𝐚𝐧𝐤 𝐲𝐨𝐮 𝐬𝐨 𝐦𝐮𝐜𝐡 𝐟𝐨𝐫 𝐚dd𝐢𝐧𝐠 𝐦𝐞 𝐭𝐨 𝐲𝐨𝐮𝐫 𝐢-𝐠𝐫𝐨𝐮𝐩-🖤🤗\n\n𝐈 𝐰𝐢𝐥𝐥 𝐚𝐥𝐰𝐚𝐲𝐬 𝐬𝐞𝐫𝐯𝐞 𝐲𝐨𝐮 𝐢𝐧𝐚𝐡𝐚𝐥𝐥𝐚𝐡 🌺❤️-!!
+  if (added.some((i) => i.userFbId == api.getCurrentUserID())) {
+    try {
+      api.changeNickname(`[ ${prefix} ] • ${botName}`, threadID, api.getCurrentUserID());
+    } catch {}
 
-________________________\n\n𝐓𝐨 𝐯𝐢𝐞𝐰 𝐚𝐧𝐲 𝐜𝐨𝐦𝐦𝐚𝐧d
+    const body = `╭•┄┅═══❁🌺❁═══┅┄•╮
+   আসসালামু আলাইকুম-!!🖤💫
+╰•┄┅═══❁🌺❁═══┅┄•╯
 
-${global.config.PREFIX}Help\n${global.config.PREFIX} Manu
+𝐓𝐡𝐚𝐧𝐤 𝐲𝐨𝐮 𝐬𝐨 𝐦𝐮𝐜𝐡 𝐟𝐨𝐫 𝐚𝐝𝐝𝐢𝐧𝐠 𝐦𝐞 𝐭𝐨 𝐲𝐨𝐮𝐫 𝐠𝐫𝐨𝐮𝐩 🖤🤗
 
-𝐁𝐎𝐓 𝐍𝐀𝐌𝐄 : Al Mamun khan (@hunterking42)
+𝐓𝐨 𝐯𝐢𝐞𝐰 𝐚𝐧𝐲 𝐜𝐨𝐦𝐦𝐚𝐧𝐝:
+${prefix}help
+${prefix}menu
 
-\n\n⋆✦⋆⎯⎯⎯⎯⎯⎯⎯⎯⎯⋆✦⋆
-`, attachment: fs.createReadStream(__dirname + "/cache/ullash.mp4")} ,threadID));
+𝐁𝐎𝐓 𝐍𝐀𝐌𝐄 : ${botName}
+⋆✦⋆⎯⎯⎯⎯⎯⎯⎯⎯⎯⋆✦⋆`;
+
+    return api.sendMessage(
+      banner && fs.existsSync(banner) ? { body, attachment: fs.createReadStream(banner) } : body,
+      threadID
+    );
+  }
+
+  try {
+    const info = await api.getThreadInfo(threadID);
+    const threadName = (info && info.threadName) || "this group";
+    const participantIDs = (info && info.participantIDs) || [];
+    const threadData = global.data.threadData.get(parseInt(threadID, 10)) || {};
+
+    const mentions = [];
+    const nameArray = [];
+    const memLength = [];
+    let i = 0;
+
+    for (const participant of added) {
+      const userName = participant.fullName || "New Member";
+      nameArray.push(userName);
+      if (participant.userFbId) {
+        mentions.push({ tag: userName, id: participant.userFbId });
+      }
+      memLength.push(Math.max(1, participantIDs.length - i++));
     }
-    else {
-        try {
-            const { createReadStream, existsSync, mkdirSync, readdirSync } = global.nodemodule["fs-extra"];
-            let { threadName, participantIDs } = await api.getThreadInfo(threadID);
- 
-            const threadData = global.data.threadData.get(parseInt(threadID)) || {};
-            const path = join(__dirname, "cache", "joinvideo");
-            const pathGif = join(path, `${threadID}.video`);
- 
-            var mentions = [], nameArray = [], memLength = [], i = 0;
-            
-            for (id in event.logMessageData.addedParticipants) {
-                const userName = event.logMessageData.addedParticipants[id].fullName;
-                nameArray.push(userName);
-                mentions.push({ tag: userName, id });
-                memLength.push(participantIDs.length - i++);
-            }
-            memLength.sort((a, b) => a - b);
-            
-            (typeof threadData.customJoin == "undefined") ? msg = "╭•┄┅═══❁🌺❁═══┅┄•╮\n   আসসালামু আলাইকুম-!!🖤\n╰•┄┅═══❁🌺❁═══┅┄•╯ \n\n    ✨🆆🅴🅻🅻 🅲🅾🅼🅴✨\n\n                ❥𝐍𝐄𝐖~\n\n        ~🇲‌🇪‌🇲‌🇧‌🇪‌🇷‌~\n\n        [   {name} ]\n\n༆-✿ আপনাকে আমাদের࿐\n\n{threadName}\n\n🌺✨!!—এর পক্ষ-থেকে-!!✨🌺\n\n❤️🫰_ভালোবাস_অভিরাম_🫰❤️\n\n༆-✿আপনি_এই_গ্রুপের {soThanhVien} নং মেম্বার࿐\n\n╭•┄┅═══❁🌺❁═══┅┄•╮\n  🌸   𝐀𝐥 𝐌𝐚𝐦𝐮𝐧 𝐤𝐡𝐚𝐧 (@hunterking42) 𝐁𝐎𝐓  🌸\n╰•┄┅═══❁🌺❁═══┅┄•╯" : msg = threadData.customJoin;
-            msg = msg
-            .replace(/\{name}/g, nameArray.join(', '))
-            .replace(/\{type}/g, (memLength.length > 1) ?  'Friends' : 'Friend')
-            .replace(/\{soThanhVien}/g, memLength.join(', '))
-            .replace(/\{threadName}/g, threadName);
- 
-            if (existsSync(path)) mkdirSync(path, { recursive: true });
- 
-            const randomPath = readdirSync(join(__dirname, "cache", "joinGif", "randomgif"));
- 
-            if (existsSync(pathGif)) formPush = { body: msg, attachment: createReadStream(pathvideo), mentions }
-            else if (randomPath.length != 0) {
-                const pathRandom = join(__dirname, "cache", "joinGif", "randomgif", `${randomPath[Math.floor(Math.random() * randomPath.length)]}`);
-                formPush = { body: msg, attachment: createReadStream(pathRandom), mentions }
-            }
-            else formPush = { body: msg, mentions }
- 
-            return api.sendMessage(formPush, threadID);
-        } catch (e) { return console.log(e) };
+    memLength.sort((a, b) => a - b);
+
+    let msg =
+      typeof threadData.customJoin === "undefined"
+        ? "╭•┄┅═══❁🌺❁═══┅┄•╮\n   আসসালামু আলাইকুম-!!🖤\n╰•┄┅═══❁🌺❁═══┅┄•╯\n\n✨ 𝐖𝐄𝐋𝐂𝐎𝐌𝐄 𝐍𝐄𝐖 𝐌𝐄𝐌𝐁𝐄𝐑 ✨\n[ {name} ]\n\nগ্রুপ: {threadName}\nমেম্বার নং: {soThanhVien}\n\n🌸 Al Mamun khan (@hunterking42) BOT 🌸"
+        : threadData.customJoin;
+
+    msg = msg
+      .replace(/\{name}/g, nameArray.join(", "))
+      .replace(/\{type}/g, memLength.length > 1 ? "Friends" : "Friend")
+      .replace(/\{soThanhVien}/g, memLength.join(", "))
+      .replace(/\{threadName}/g, threadName);
+
+    const randomDir = path.join(__dirname, "cache", "joinvideo", "randomgif");
+    fs.mkdirSync(randomDir, { recursive: true });
+    const randomFiles = fs.readdirSync(randomDir).filter((f) => /\.(gif|jpg|jpeg|png|mp4)$/i.test(f));
+
+    let attachment;
+    if (randomFiles.length > 0) {
+      const picked = randomFiles[Math.floor(Math.random() * randomFiles.length)];
+      attachment = fs.createReadStream(path.join(randomDir, picked));
+    } else if (banner && fs.existsSync(banner)) {
+      attachment = fs.createReadStream(banner);
     }
-              }
+
+    return api.sendMessage(
+      attachment ? { body: msg, attachment, mentions } : { body: msg, mentions },
+      threadID
+    );
+  } catch (e) {
+    console.log(e);
+  }
+};

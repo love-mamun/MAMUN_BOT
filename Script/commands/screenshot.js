@@ -1,44 +1,65 @@
+const fs = require("fs-extra");
+const path = require("path");
+const { URL } = require("url");
+
 module.exports.config = {
-	name: "screenshot",
-	version: "1.0.0",
-	hasPermssion: 0,
-	credits: "Al Mamun khan",
-	description: "Screenshot một trang web nào đó (NOT ALLOW NSFW PAGE)",
-	commandCategory: "Tiện Ích",
-	usages: "[url site]",
-	cooldowns: 5,
-	dependencies: {
-        "fs-extra": "",
-        "path": "",
-        "url": ""
-    }
+  name: "screenshot",
+  version: "1.1.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Screenshot a safe public website (blocks adult/unsafe domains)",
+  commandCategory: "Tiện Ích",
+  usages: "[url site]",
+  cooldowns: 5
 };
 
 module.exports.onLoad = async () => {
-    const { existsSync } = global.nodemodule["fs-extra"];
-    const { resolve } = global.nodemodule["path"];
+  fs.mkdirSync(path.join(__dirname, "cache"), { recursive: true });
+};
 
-    const path = resolve(__dirname, "cache", "pornlist.txt");
+module.exports.run = async ({ event, api, args }) => {
+  const rawUrl = String(args[0] || "").trim();
+  if (!rawUrl) {
+    return api.sendMessage("Please provide a valid URL (e.g. https://example.com).", event.threadID, event.messageID);
+  }
+  const normalizedUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+  let parsed;
+  try {
+    parsed = new URL(normalizedUrl);
+  } catch {
+    return api.sendMessage("Invalid URL format.", event.threadID, event.messageID);
+  }
 
-    if (!existsSync(path)) return await global.utils.downloadFile("https://raw.githubusercontent.com/blocklistproject/Lists", path);
-    else return;
-}
+  const blocklistPath = path.join(__dirname, "cache", "pornlist.txt");
+  if (!global.moduleData.pornList && fs.existsSync(blocklistPath)) {
+    global.moduleData.pornList = fs
+      .readFileSync(blocklistPath, "utf-8")
+      .split("\n")
+      .filter((site) => site && !site.startsWith("#"))
+      .map((site) => site.replace(/^0\.0\.0\.0\s+/, "").trim().toLowerCase());
+  }
 
-module.exports.run = async ({ event, api, args, }) => {
-    const { readFileSync, createReadStream, unlinkSync } = global.nodemodule["fs-extra"];
-    const url = global.nodemodule["url"];
+  const host = parsed.hostname.toLowerCase();
+  if (
+    Array.isArray(global.moduleData.pornList) &&
+    global.moduleData.pornList.some((blocked) => blocked && (host === blocked || host.endsWith(`.${blocked}`)))
+  ) {
+    return api.sendMessage("⚠️ Unsafe / NSFW website blocked.", event.threadID, event.messageID);
+  }
 
-    if (!global.moduleData.pornList) global.moduleData.pornList = readFileSync(__dirname + "/cache/pornlist.txt", "utf-8").split('\n').filter(site => site && !site.startsWith('#')).map(site => site.replace(/^(0.0.0.0 )/, ''));
-    const urlParsed = url.parse(args[0]);
-
-    if (global.moduleData.pornList.some(pornURL => urlParsed.host == pornURL)) return api.sendMessage("Trang web bạn nhập không an toàn!!(NSFW PAGE)", event.threadID, event.messageID);
-
-    try {
-        const path = __dirname + `/cache/${event.threadID}-${event.senderID}s.png`;
-        await global.utils.downloadFile(`https://image.thum.io/get/width/1920/crop/400/fullpage/noanimate/${args[0]}`, path);
-        api.sendMessage({ attachment: createReadStream(path) }, event.threadID, () => unlinkSync(path));
-    }
-    catch {
-        return api.sendMessage("Không tìm thấy url này, định dạng không đúng ?", event.threadID, event.messageID);
-    }
-}
+  const outPath = path.join(__dirname, "cache", `${event.threadID}-${event.senderID}-ss.png`);
+  try {
+    await global.utils.downloadFile(
+      `https://image.thum.io/get/width/1280/crop/720/noanimate/${normalizedUrl}`,
+      outPath
+    );
+    return api.sendMessage(
+      { attachment: fs.createReadStream(outPath) },
+      event.threadID,
+      () => { try { fs.unlinkSync(outPath); } catch {} },
+      event.messageID
+    );
+  } catch {
+    return api.sendMessage("Could not capture a screenshot for that URL.", event.threadID, event.messageID);
+  }
+};

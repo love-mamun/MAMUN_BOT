@@ -1,2 +1,117 @@
-function _0x25ed(_0x382b7e,_0x103acb){const _0x16a8ef=_0x16a8();return _0x25ed=function(_0x25ed3d,_0x3b7bc7){_0x25ed3d=_0x25ed3d-0x81;let _0x140a57=_0x16a8ef[_0x25ed3d];return _0x140a57;},_0x25ed(_0x382b7e,_0x103acb);}const _0x52491b=_0x25ed;function _0x16a8(){const _0x1438ab=['425016xwJedd','4oDzlWI','writeFileSync','1796496xcAhie','lyrics','An\x20error\x20occurred\x20while\x20fetching\x20lyrics.','arraybuffer','exports','2.0.0','media','2920716owXFuZ','threadID','Al\x20Mamun\x20khan','data','Fetch\x20lyrics\x20of\x20a\x20song','12628ttAflu','get','image','axios','config','from','102binFCE','run','1146414ySsJiS','title','https://ai.new911.repl.co/api/tools/lyrics?song=','sendMessage','6048609hCKRPk','/cache/lyrics.png','fs-extra','artist','error','\x0a\x0a❏\x20Contact:\x20https://www.facebook.com/hunterking42','1926545pCTpln'];_0x16a8=function(){return _0x1438ab;};return _0x16a8();}(function(_0x52838c,_0x4d9ba9){const _0x2e83b3=_0x25ed,_0xc13b59=_0x52838c();while(!![]){try{const _0x31ccdc=-parseInt(_0x2e83b3(0x8e))/0x1*(-parseInt(_0x2e83b3(0x94))/0x2)+-parseInt(_0x2e83b3(0x82))/0x3+parseInt(_0x2e83b3(0xa2))/0x4*(-parseInt(_0x2e83b3(0xa0))/0x5)+-parseInt(_0x2e83b3(0x96))/0x6+parseInt(_0x2e83b3(0x9a))/0x7+-parseInt(_0x2e83b3(0xa1))/0x8+parseInt(_0x2e83b3(0x89))/0x9;if(_0x31ccdc===_0x4d9ba9)break;else _0xc13b59['push'](_0xc13b59['shift']());}catch(_0x2a1d5e){_0xc13b59['push'](_0xc13b59['shift']());}}}(_0x16a8,0x9388e));const axios=require(_0x52491b(0x91)),fs=require(_0x52491b(0x9c));module[_0x52491b(0x86)][_0x52491b(0x92)]={'name':_0x52491b(0x83),'version':_0x52491b(0x87),'hasPermssion':0x0,'credits':_0x52491b(0x8b),'description':_0x52491b(0x8d),'commandCategory':_0x52491b(0x88),'usages':'lyrics\x20[song\x20name]','cooldowns':0x5},module['exports'][_0x52491b(0x95)]=async function({api:_0x21a09e,event:_0x1e1790,args:_0x3f6c2c}){const _0x34e181=_0x52491b;try{const _0x2ab3b5=_0x3f6c2c['join']('\x20'),_0x353116=await axios[_0x34e181(0x8f)](_0x34e181(0x98)+encodeURIComponent(_0x2ab3b5)),_0x21ad7e=_0x353116['data'],_0x4ba15c=await axios[_0x34e181(0x8f)](_0x21ad7e[_0x34e181(0x90)],{'responseType':_0x34e181(0x85)});fs[_0x34e181(0x81)](__dirname+_0x34e181(0x9b),Buffer[_0x34e181(0x93)](_0x4ba15c[_0x34e181(0x8c)]));const _0x49b1de="❏ Credit: Al Mamun khan\n\n❏ Title: "+_0x21ad7e[_0x34e181(0x97)]+'\x0a❏\x20Artist:\x20'+_0x21ad7e[_0x34e181(0x9d)]+'\x0a\x0a❏\x20Lyrics:\x0a'+_0x21ad7e['lyrics']+_0x34e181(0x9f);return _0x21a09e[_0x34e181(0x99)]({'body':_0x49b1de,'attachment':fs['createReadStream'](__dirname+_0x34e181(0x9b))},_0x1e1790[_0x34e181(0x8a)]);}catch(_0x20baaa){return console[_0x34e181(0x9e)](_0x20baaa),_0x21a09e[_0x34e181(0x99)](_0x34e181(0x84),_0x1e1790[_0x34e181(0x8a)]);}};
-if (module.exports && module.exports.config) { module.exports.config.credits = "Al Mamun khan"; }
+const axios = require("axios");
+const fs = require("fs-extra");
+const path = require("path");
+const ytSearch = require("yt-search");
+const { renderQuoteBoardCard } = require("../../utils/canvasTemplates");
+
+module.exports.config = {
+  name: "lyrics",
+  version: "2.1.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Fetch lyrics of a song",
+  commandCategory: "media",
+  usages: "lyrics [song name or artist - song]",
+  cooldowns: 5
+};
+
+module.exports.run = async function ({ api, event, args }) {
+  const query = args.join(" ").trim();
+  if (!query) {
+    return api.sendMessage("Please enter a song name (e.g. lyrics Alan Walker - Faded).", event.threadID, event.messageID);
+  }
+
+  let artist = "";
+  let title = query;
+  if (query.includes("-")) {
+    const parts = query.split("-").map((s) => s.trim()).filter(Boolean);
+    if (parts.length >= 2) {
+      artist = parts[0];
+      title = parts.slice(1).join(" - ");
+    }
+  }
+
+  let foundLyrics = null;
+  let displayTitle = title;
+  let displayArtist = artist || "Unknown Artist";
+
+  // 1. Try lyrics.ovh if artist & title known, or infer via yt-search
+  try {
+    if (!artist) {
+      const yt = await ytSearch(query).catch(() => null);
+      const top = yt && yt.videos && yt.videos[0];
+      if (top) {
+        displayTitle = top.title;
+        if (top.title.includes("-")) {
+          const split = top.title.split("-").map((s) => s.trim());
+          artist = split[0];
+          title = split.slice(1).join(" - ").replace(/\(.*?\)|\[.*?\]/g, "").trim();
+          displayArtist = artist;
+        } else if (top.author && top.author.name) {
+          artist = top.author.name.replace(/-\s*Topic$/i, "").trim();
+          title = top.title.replace(/\(.*?\)|\[.*?\]/g, "").trim();
+          displayArtist = artist;
+        }
+      }
+    }
+
+    if (artist && title) {
+      const res = await axios.get(
+        `https://api.lyrics.ovh/v1/${encodeURIComponent(artist)}/${encodeURIComponent(title)}`,
+        { timeout: 10000 }
+      );
+      if (res.data && res.data.lyrics) {
+        foundLyrics = String(res.data.lyrics).trim();
+      }
+    }
+  } catch {
+    // Fall through to lyrics-finder package if installed
+  }
+
+  if (!foundLyrics) {
+    try {
+      const lyricsFinder = require("lyrics-finder");
+      const resText = await lyricsFinder(artist || "", title || query);
+      if (resText) foundLyrics = String(resText).trim();
+    } catch {}
+  }
+
+  if (!foundLyrics) {
+    return api.sendMessage(
+      `❌ Lyrics not found for "${query}". Try format: lyrics Artist - Song Name`,
+      event.threadID,
+      event.messageID
+    );
+  }
+
+  const trimmedLyrics = foundLyrics.length > 3200 ? `${foundLyrics.slice(0, 3200)}...` : foundLyrics;
+  const cacheDir = path.join(__dirname, "cache");
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const imgPath = path.join(cacheDir, `lyrics_${Date.now()}.png`);
+
+  try {
+    const buf = await renderQuoteBoardCard({
+      title: displayTitle.slice(0, 42),
+      subtitle: `Artist: ${displayArtist}`,
+      text: trimmedLyrics.split("\n").slice(0, 4).join(" / "),
+      theme: "slate",
+      footer: "Lyrics Finder • Al Mamun khan (@hunterking42)"
+    });
+    fs.writeFileSync(imgPath, buf);
+    return api.sendMessage(
+      {
+        body: `❏ Title: ${displayTitle}\n❏ Artist: ${displayArtist}\n\n❏ Lyrics:\n${trimmedLyrics}`,
+        attachment: fs.createReadStream(imgPath)
+      },
+      event.threadID,
+      () => { try { fs.unlinkSync(imgPath); } catch {} },
+      event.messageID
+    );
+  } catch {
+    return api.sendMessage(
+      `❏ Title: ${displayTitle}\n❏ Artist: ${displayArtist}\n\n❏ Lyrics:\n${trimmedLyrics}`,
+      event.threadID,
+      event.messageID
+    );
+  }
+};

@@ -1,76 +1,122 @@
+const axios = require("axios");
+const fs = require("fs");
+const path = require("path");
+const { fetchImageBuffer, fetchAvatarSafe } = require("../../utils/canvasTemplates");
+
 module.exports.config = {
   name: "avt",
-  version: "1.0.0",
+  version: "1.2.0",
   hasPermssion: 0,
   credits: "Al Mamun khan",
-  description: "get avt id by people using it",
+  description: "Get Facebook avatar by user, mention, ID, link, or group box",
   commandCategory: "Công cụ",
   cooldowns: 0
 };
 
-module.exports.run = async function({ api, event, args, Threads }) {
-const request = require("request");
-const fs = require("fs")
-const axios = require("axios")
-const threadSetting = (await Threads.getData(String(event.threadID))).data || {};
-const prefix = (threadSetting.hasOwnProperty("PREFIX")) ? threadSetting.PREFIX : global.config.PREFIX;
-const mn = this.config.name
-if (!args[0]) return api.sendMessage(`[☢️]=== 𝗙𝗔𝗖𝗘𝗕𝗢𝗢𝗞 𝗔𝗩𝗧 ===[☢️]\n\n[☢️]→ ${prefix}${mn} box is get avt your group\n\n[☢️]→ ${prefix}${mn} id [id to get] <get the image of the uid of the people>\n\n[☢️]→ ${prefix}${mn} link [link to get] <get the link of your people>\n\n[☢️]→ ${prefix}${mn} user <the empty command is the get avatar of your user user>\n\n[☢️]→ ${prefix}${mn} user [@mentions] <get avatar people tagged>`,event.threadID,event.messageID);
-  if (args[0] == "box") {
-           if(args[1]){ let threadInfo = await api.getThreadInfo(args[1]);
-           let imgg = threadInfo.imageSrc;
-       if(!imgg) api.sendMessage(`[☢️]→ AVATAR your box ${threadInfo.threadName} here`,event.threadID,event.messageID);
-        else var callback = () => api.sendMessage({body:`[☢️]→ Avata box ${threadInfo.threadName} here`,attachment: fs.createReadStream(__dirname + "/cache/1.png")}, event.threadID, () => fs.unlinkSync(__dirname + "/cache/1.png"), event.messageID); 
-      return request(encodeURI(`${threadInfo.imageSrc}`)).pipe(fs.createWriteStream(__dirname+'/cache/1.png')).on('close',() => callback());
-             }    
-
-            let threadInfo = await api.getThreadInfo(event.threadID);
-            let img = threadInfo.imageSrc;
-          if(!img) api.sendMessage(`[☢️]→ AVATAR your box ${threadInfo.threadName} here`,event.threadID,event.messageID)
-          else  var callback = () => api.sendMessage({body:`[☢️]→ AVATAR your box ${threadInfo.threadName} here`,attachment: fs.createReadStream(__dirname + "/cache/1.png")}, event.threadID, () => fs.unlinkSync(__dirname + "/cache/1.png"), event.messageID);   
-      return request(encodeURI(`${threadInfo.imageSrc}`)).pipe(fs.createWriteStream(__dirname+'/cache/1.png')).on('close',() => callback());
-
-}
-else if (args[0] == "id") {
+async function findFbUidFromLink(link) {
+  const clean = String(link || "").trim();
+  const idMatch = clean.match(/(?:profile\.php\?id=|\/)(\d{8,20})(?:[/?&]|$)/);
+  if (idMatch) return idMatch[1];
   try {
-  var id = args[1];
-  if (!id) return api.sendMessage(`[☢️]→ Please enter uid to get avatar.`,event.threadID,event.messageID);
-   var callback = () => api.sendMessage({attachment: fs.createReadStream(__dirname + "/cache/1.png")}, event.threadID, () => fs.unlinkSync(__dirname + "/cache/1.png"),event.messageID);   
-   return request(encodeURI(`https://graph.facebook.com/${id}/picture?height=720&width=720&access_token=6628568379%7Cc1e620fa708a1d5696fb991c1bde5662`)).pipe(fs.createWriteStream(__dirname+'/cache/1.png')).on('close',() => callback());
- }
- catch (e) {
-  api.sendMessage(`[☢️]→ Can't get photo user.`,event.threadID,event.messageID);
- }
-}
-else if (args[0] == "link") {
-var link = args[1];
-if (!link) return api.sendMessage(`[☢️]→ Please enter link to get avatar.`,event.threadID,event.messageID);
-var tool = require("fb-tools");
-try {
-var id = await tool.findUid(args[1] || event.messageReply.body);
-var callback = () => api.sendMessage({attachment: fs.createReadStream(__dirname + "/cache/1.png")}, event.threadID, () => fs.unlinkSync(__dirname + "/cache/1.png"),event.messageID);   
-return request(encodeURI(`https://graph.facebook.com/${id}/picture?height=720&width=720&access_token=6628568379%7Cc1e620fa708a1d5696fb991c1bde5662`)).pipe(fs.createWriteStream(__dirname+'/cache/1.png')).on('close',() => callback());
-}
-catch(e){
-    api.sendMessage("[☢️]→ User does not exist.",event.threadID,event.messageID)
-}
-}
-else if(args[0] == "user") {
-  if (!args[1]) {
-    var id = event.senderID;
-    var callback = () => api.sendMessage({attachment: fs.createReadStream(__dirname + "/cache/1.png")}, event.threadID, () => fs.unlinkSync(__dirname + "/cache/1.png"),event.messageID);   
-    return request(encodeURI(`https://graph.facebook.com/${id}/picture?height=720&width=720&access_token=6628568379%7Cc1e620fa708a1d5696fb991c1bde5662`)).pipe(fs.createWriteStream(__dirname+'/cache/1.png')).on('close',() => callback());
-  }
-  else if (args.join().indexOf('@') !== -1) {
-    var mentions = Object.keys(event.mentions)
-    var callback = () => api.sendMessage({attachment: fs.createReadStream(__dirname + "/cache/1.png")}, event.threadID, () => fs.unlinkSync(__dirname + "/cache/1.png"),event.messageID);   
-    return request(encodeURI(`https://graph.facebook.com/${mentions}/picture?height=720&width=720&access_token=6628568379%7Cc1e620fa708a1d5696fb991c1bde5662`)).pipe(fs.createWriteStream(__dirname+'/cache/1.png')).on('close',() => callback());
-  }
-  else {
-    api.sendMessage(`[☢️]→ To install Sai order. Enter ${prefix}${mn} to see your module's commands..`,event.threadID,event.messageID);
+    const res = await axios.get(clean, {
+      timeout: 10000,
+      headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" }
+    });
+    const html = String(res.data || "");
+    const m =
+      html.match(/"userID":"(\d+)"/) ||
+      html.match(/"entity_id":"(\d+)"/) ||
+      html.match(/fb:\/\/profile\/(\d+)/);
+    return m ? m[1] : null;
+  } catch {
+    return null;
   }
 }
-else {
-  api.sendMessage(`[☢️]→ To install Sai order. Enter ${prefix}${mn} to see your module's commands..`,event.threadID,event.messageID);
+
+async function sendUidAvatar(api, threadID, messageID, uid, label = "FB", caption = "") {
+  const cacheDir = path.join(__dirname, "cache");
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const outPath = path.join(cacheDir, `avt_${uid || "u"}_${Date.now()}.png`);
+  try {
+    const buf = await fetchAvatarSafe(uid, label, 720);
+    fs.writeFileSync(outPath, buf);
+    return api.sendMessage(
+      caption
+        ? { body: caption, attachment: fs.createReadStream(outPath) }
+        : { attachment: fs.createReadStream(outPath) },
+      threadID,
+      () => { try { fs.unlinkSync(outPath); } catch {} },
+      messageID
+    );
+  } catch {
+    return api.sendMessage("[☢️]→ Can't fetch avatar for this user.", threadID, messageID);
+  }
 }
-}
+
+module.exports.run = async function ({ api, event, args, Threads }) {
+  const { threadID, messageID, senderID } = event;
+  const threadDataObj = (await Threads.getData(String(threadID)).catch(() => null)) || {};
+  const threadSetting = threadDataObj.data || {};
+  const prefix = Object.prototype.hasOwnProperty.call(threadSetting, "PREFIX")
+    ? threadSetting.PREFIX
+    : global.config.PREFIX || "/";
+  const mn = this.config.name;
+
+  if (!args[0]) {
+    return api.sendMessage(
+      `[☢️]=== 𝗙𝗔𝗖𝗘𝗕𝗢𝗢𝗞 𝗔𝗩𝗧 ===[☢️]
+• ${prefix}${mn} box [threadID optional]
+• ${prefix}${mn} id [uid]
+• ${prefix}${mn} link [facebook profile url]
+• ${prefix}${mn} user [@mention optional]`,
+      threadID,
+      messageID
+    );
+  }
+
+  const sub = args[0].toLowerCase();
+  if (sub === "box") {
+    try {
+      const targetThread = args[1] || threadID;
+      const threadInfo = await api.getThreadInfo(targetThread);
+      if (!threadInfo || !threadInfo.imageSrc) {
+        return api.sendMessage(`[☢️]→ No group picture set for ${threadInfo ? threadInfo.threadName : targetThread}.`, threadID, messageID);
+      }
+      const cacheDir = path.join(__dirname, "cache");
+      fs.mkdirSync(cacheDir, { recursive: true });
+      const outPath = path.join(cacheDir, `avt_box_${Date.now()}.png`);
+      const buf = await fetchImageBuffer(threadInfo.imageSrc);
+      fs.writeFileSync(outPath, buf);
+      return api.sendMessage(
+        { body: `[☢️]→ Avatar of box ${threadInfo.threadName}`, attachment: fs.createReadStream(outPath) },
+        threadID,
+        () => { try { fs.unlinkSync(outPath); } catch {} },
+        messageID
+      );
+    } catch {
+      return api.sendMessage("[☢️]→ Failed to fetch group avatar.", threadID, messageID);
+    }
+  }
+
+  if (sub === "id") {
+    const id = args[1];
+    if (!id) return api.sendMessage("[☢️]→ Please enter UID to get avatar.", threadID, messageID);
+    return sendUidAvatar(api, threadID, messageID, id, id);
+  }
+
+  if (sub === "link") {
+    const link = args[1] || (event.messageReply && event.messageReply.body);
+    if (!link) return api.sendMessage("[☢️]→ Please enter a Facebook profile link.", threadID, messageID);
+    const id = await findFbUidFromLink(link);
+    if (!id) return api.sendMessage("[☢️]→ Could not extract UID from that profile link.", threadID, messageID);
+    return sendUidAvatar(api, threadID, messageID, id, id);
+  }
+
+  if (sub === "user") {
+    const mentionIds = event.mentions ? Object.keys(event.mentions) : [];
+    const targetId = mentionIds.length > 0 ? mentionIds[0] : senderID;
+    return sendUidAvatar(api, threadID, messageID, targetId, targetId);
+  }
+
+  return api.sendMessage(`[☢️]→ Enter ${prefix}${mn} to see usage.`, threadID, messageID);
+};

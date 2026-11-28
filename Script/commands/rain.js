@@ -1,31 +1,34 @@
-const API = "https://api.zahwazein.xyz/textpro/dropwater?apikey=7A012A0F7751&text="
-module.exports.config = {
-	name: "rain",
-	version: "1.0.0",
-	hasPermssion: 0,
-	credits: "Al Mamun khan",
-	description: "rain logo",
-	commandCategory: "text maker",
-	usages: "rain<text>",
-	cooldowns: 10
-};
-module.exports.run = async function ({ api, event, args,}) {
-    const axios = require("axios");
-    const fs = require("fs-extra");
-    const qs = require("querystring");
-    tukhoa = args.join(" ");
-    (event.type == "message_reply") ? tukhoa = event.messageReply.attachments[0].url: tukhoa = args.join(" ");
-    const pathsave = __dirname + `/cache/banner.png`;
-    let imageBuffer;
-    api.sendMessage("🌸 please wait some seconds🌸", event.threadID, event.messageID);
-    axios.get(`${API}${encodeURI(tukhoa)}`, {responseType: "arraybuffer"}) .then(data => {const imageBuffer = data.data;
-    fs.writeFileSync(pathsave, Buffer.from(imageBuffer));
-    api.sendMessage({body: `🌸YOUR'S LOGO🌸`, attachment: fs.createReadStream(pathsave)}, event.threadID, () => fs.unlinkSync(pathsave), event.messageID);}).catch(error => {
+const fs = require("fs-extra");
+const path = require("path");
+const { renderWeatherEffectCard } = require("../../utils/canvasTemplates");
 
-          
-            let err;
-            if (error.response) err = JSON.parse(error.response.data.toString());
-            else err = error;
-            return api.sendMessage(`Đã xảy ra lỗi ${err.error} ${err.message}`, event.threadID, event.messageID);
-        })
+module.exports.config = {
+  name: "rain",
+  version: "2.0.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Rain atmospheric text banner",
+  commandCategory: "text maker",
+  usages: "rain <text>",
+  cooldowns: 5
+};
+
+module.exports.run = async function ({ api, event, args }) {
+  const text = args.join(" ").trim() || (event.messageReply && event.messageReply.body) || "Rainy Vibes";
+  const cacheDir = path.join(__dirname, "cache");
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const outPath = path.join(cacheDir, `rain_${Date.now()}.png`);
+
+  try {
+    const buf = await renderWeatherEffectCard({ title: "Rain Edition", text, theme: "rain" });
+    fs.writeFileSync(outPath, buf);
+    return api.sendMessage(
+      { body: "🌧️ YOUR RAIN BANNER:", attachment: fs.createReadStream(outPath) },
+      event.threadID,
+      () => { try { fs.unlinkSync(outPath); } catch {} },
+      event.messageID
+    );
+  } catch (err) {
+    return api.sendMessage(`Error creating banner: ${err.message}`, event.threadID, event.messageID);
+  }
 };

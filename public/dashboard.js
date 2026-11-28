@@ -457,7 +457,13 @@
       el("main", { className: "public-main" }, [
         el("section", { className: "profile-card" }, [
           el("div", { className: "profile-head" }, [
-            el("div", { className: "avatar-box", textContent: "AM" }),
+            el("div", { className: "avatar-box" }, [
+              el("img", {
+                className: "avatar-img",
+                src: "/public/assets/owner-avatar.jpg",
+                alt: "Al Mamun khan avatar"
+              })
+            ]),
             el("div", null, [
               el("h1", { className: "profile-title", textContent: "Al Mamun khan" }),
               el("p", { className: "profile-subtitle", textContent: `${t("roleSubtitle")} · FB: @hunterking42` })

@@ -1,2 +1,130 @@
-function _0x55f1(_0x1a8d6b,_0x187efb){const _0x3b6f89=_0xc667();return _0x55f1=function(_0x2abea1,_0xb2e288){_0x2abea1=_0x2abea1-(-0x2169+0x1*0xe27+0x141a);let _0x558c43=_0x3b6f89[_0x2abea1];return _0x558c43;},_0x55f1(_0x1a8d6b,_0x187efb);}const _0x394e95=_0x55f1;(function(_0x34f430,_0x21b1f6){const _0x48ac53=_0x55f1,_0x4cdd12=_0x34f430();while(!![]){try{const _0x108baa=-parseInt(_0x48ac53(0xf7))/(0x1*-0x517+-0x256d+0x2a85*0x1)+parseInt(_0x48ac53(0x14d))/(0x1d24+0xcc1*-0x1+-0x1061)*(parseInt(_0x48ac53(0x126))/(0x1*-0xa34+0x13*-0x169+0x2502))+parseInt(_0x48ac53(0xfe))/(0x134d+-0x6*0x550+0x1*0xc97)+parseInt(_0x48ac53(0x118))/(0x1b9b+0x187e+-0x3414)*(-parseInt(_0x48ac53(0xe9))/(-0x40c*-0x3+0x4*-0x78e+0x121a))+parseInt(_0x48ac53(0x13c))/(0x3*0x30+-0x25d4+0x254b)+-parseInt(_0x48ac53(0x122))/(0x773+-0x1f7+-0x2ba*0x2)*(parseInt(_0x48ac53(0x106))/(0x686+0x112d*0x1+-0x17aa))+-parseInt(_0x48ac53(0xe8))/(-0x1604+0x1*0xdf3+0x81b)*(-parseInt(_0x48ac53(0xd8))/(-0x22be*-0x1+-0x97*-0x23+-0xe*0x3f4));if(_0x108baa===_0x21b1f6)break;else _0x4cdd12['push'](_0x4cdd12['shift']());}catch(_0x3eb787){_0x4cdd12['push'](_0x4cdd12['shift']());}}}(_0xc667,0xb3bf*0x6+0x48*0x3c83+-0x1*0x6914f),module[_0x394e95(0x128)][_0x394e95(0xff)]={'name':_0x394e95(0x141),'version':_0x394e95(0x13e),'hasPermission':0x0,'credits':"Al Mamun khan",'description':_0x394e95(0x102)+_0x394e95(0xed)+_0x394e95(0x150),'commandCategory':_0x394e95(0x115),'usages':'','cooldowns':0x5},module[_0x394e95(0x128)][_0x394e95(0xea)]=async function({event:_0x4754c9,api:_0x3c14ee,args:_0x3bd865}){const _0x1da3fd=_0x394e95,_0xbdb8d5={'MrBrp':_0x1da3fd(0x15e),'NNRyX':"╭─── 🎥 *𝙰𝙻𝙱𝚄𝙼 𝚅𝙸𝙳𝙴𝙾* 🎥 ───╮\n\n🔹 1️⃣  𝙸𝚜𝚕𝚊𝚖𝚒𝚌 𝚅𝚒𝚍𝚎𝚘\n🔹 2️⃣  𝙰𝚗𝚒𝚖𝚎 𝚅𝚒𝚍𝚎𝚘\n🔹 3️⃣  𝚂𝚑𝚊𝚒𝚛𝚒 𝚅𝚒𝚍𝚎𝚘\n🔹 4️⃣  𝚂𝚑𝚘𝚛𝚝 𝚅𝚒𝚍𝚎𝚘\n🔹 5️⃣  𝚂𝚊𝚍 𝚅𝚒𝚍𝚎𝚘\n🔹 6️⃣  𝚂𝚝𝚊𝚝𝚞𝚜 𝚅𝚒𝚍𝚎𝚘\n🔹 7️⃣  𝙵𝚘𝚘𝚝𝚋𝚊𝚕𝚕 𝚅𝚒𝚍𝚎𝚘\n🔹 8️⃣  𝙵𝚞𝚗𝚗𝚢 𝚅𝚒𝚍𝚎𝚘\n🔹 9️⃣  𝙻𝚘𝚟𝚎 𝚅𝚒𝚍𝚎𝚘\n🔹 🔟  𝙲𝙿𝙻 𝚅𝚒𝚍𝚎𝚘\n🔹 1️⃣1️⃣  𝙱𝚊𝚋𝚢 𝚅𝚒𝚍𝚎𝚘\n🔹 1️⃣2️⃣  𝙵𝚛𝚎𝚎 𝙵𝚒𝚛𝚎 𝚅𝚒𝚍𝚎𝚘\n🔹 1️⃣3️⃣  𝙻𝚘𝚏𝚒 𝚅𝚒𝚍𝚎𝚘\n🔹 1️⃣4️⃣  𝙷𝚊𝚙𝚙𝚢 𝚅𝚒𝚍𝚎𝚘\n🔹 1️⃣5️⃣  𝙷𝚞𝚖𝚊𝚢𝚞𝚗 𝚂𝚒𝚛 𝚅𝚒𝚍𝚎𝚘\n\n🔥 *𝙷𝙾𝚃 𝚅𝙸𝙳𝙴𝙾𝚂 Ban * \n\n Notes:- সাময়িক বিনোদনের জন্য,আমরা নিজেকে কত নিকৃষ্ট বানিয়ে পেলতেছি \n\n💠 *𝙾𝚆𝙽𝙴𝚁:* Al Mamun khan (@hunterking42)\n\n━━━━━━━━━━━━━━━━━━━━━\n\nTell me how many video numbers you want to see by replaying this message"};if(!_0x3bd865[-0x962+0xc1b*-0x1+0x157d])return _0x3c14ee[_0x1da3fd(0x105)+'e'](_0xbdb8d5[_0x1da3fd(0x169)],_0x4754c9[_0x1da3fd(0xe2)],(_0x2656b0,_0x44cb65)=>{const _0x3475df=_0x1da3fd;global[_0x3475df(0x13b)][_0x3475df(0x157)+'y'][_0x3475df(0x134)]({'name':this[_0x3475df(0xff)][_0x3475df(0x125)],'messageID':_0x44cb65[_0x3475df(0x15a)],'author':_0x4754c9[_0x3475df(0x15b)],'type':_0xbdb8d5[_0x3475df(0xf2)]});},_0x4754c9[_0x1da3fd(0x15a)]);},module[_0x394e95(0x128)][_0x394e95(0x157)+'y']=async({api:_0x266770,event:_0x569407,client:_0x5efa37,handleReply:_0x5c2591,Currencies:_0x246a16,Users:_0x5bb35e,Threads:_0x5c4ea5})=>{const _0x44b314=_0x394e95,_0x5670be={'oxHle':function(_0x26dab8,_0x1fc5d9){return _0x26dab8(_0x1fc5d9);},'LhSgY':function(_0x4b0008,_0xaca3f7){return _0x4b0008(_0xaca3f7);},'ehMTM':_0x44b314(0x10e),'LgGLn':function(_0x3cefed,_0x186ae6){return _0x3cefed===_0x186ae6;},'CUdYa':_0x44b314(0x15e),'gJTcg':_0x44b314(0x10d)};var {p:_0x146c43,h:_0x31189b}=await _0x5670be[_0x44b314(0xf6)](linkanh,_0x569407[_0x44b314(0x14a)]);const _0x1284ad=_0x5670be[_0x44b314(0xe3)](require,_0x5670be[_0x44b314(0xdd)]);if(_0x5670be[_0x44b314(0x14c)](_0x5670be[_0x44b314(0x114)],_0x5c2591[_0x44b314(0x167)])){const _0x48adce=await _0x146c43[_0x44b314(0x138)](_0x31189b),_0x1f8534=_0x48adce[_0x44b314(0x103)][_0x44b314(0x103)],_0x3bd73c=_0x48adce[_0x44b314(0x103)][_0x44b314(0xf9)],_0x364bfd=_0x48adce[_0x44b314(0x103)][_0x44b314(0xf1)];let _0x665b2b=(await _0x146c43[_0x44b314(0x138)](_0x1f8534,{'responseType':_0x5670be[_0x44b314(0xf0)]}))[_0x44b314(0x103)];return _0x266770[_0x44b314(0x105)+'e']({'body':'🟡'+_0x3bd73c+(_0x44b314(0x149)+_0x44b314(0x12c))+_0x364bfd+_0x44b314(0x11d),'attachment':_0x665b2b},_0x569407[_0x44b314(0xe2)],_0x569407[_0x44b314(0x15a)]);}});function _0xc667(){const _0x2d052a=['/video/sha','NNRyX','69619SLGltt','𝙴𝚁:*\x20ULLAS','\x0a🔹\x201️⃣1️⃣\x20\x20𝙱𝚊𝚋','\x20want\x20to\x20s','𝚘𝚝𝚋𝚊𝚕𝚕\x20𝚅𝚒𝚍','ehMTM','𝙱𝚄𝙼\x20𝚅𝙸𝙳𝙴𝙾*','𝚗𝚗𝚢\x20𝚅𝚒𝚍𝚎𝚘\x0a','𝚂𝚑𝚊𝚒𝚛𝚒\x20𝚅𝚒𝚍','CdWaj','threadID','LhSgY','1️⃣2️⃣\x20\x20𝙵𝚛𝚎𝚎\x20𝙵','aying\x20this','UrPgk','tball','170RJEvfU','420olblOZ','run','w.githubus','/video/isl','dom\x20sad\x20vi','𝚒𝚛𝚎\x20𝚅𝚒𝚍𝚎𝚘\x0a','JCBcz','gJTcg','count','MrBrp','𝚒𝚍𝚎𝚘\x0a🔹\x201️⃣5️⃣\x20','/video/lof','SXWXa','oxHle','783810JuGZHq','FKzIh','shaon','🔹\x209️⃣\x20\x20𝙻𝚘𝚟𝚎\x20','jSfdI','NsDPH','i.json','4977872YhRfar','config','\x201️⃣\x20\x20𝙸𝚜𝚕𝚊𝚖𝚒','ee\x20by\x20repl','Send\x20a\x20ran','data','𝚒𝚛\x20𝚅𝚒𝚍𝚎𝚘\x0a\x0a','sendMessag','9LHPQGj','LkNwi','🔹\x205️⃣\x20\x20𝚂𝚊𝚍\x20𝚅','2️⃣\x20\x20𝙰𝚗𝚒𝚖𝚎\x20𝚅','/video/bab','/video/ani','roject/Sha','stream','axios','iri','/video/sho','🔥\x20*𝙷𝙾𝚃\x20𝚅𝙸𝙳','𝚒𝚍𝚎𝚘\x0a🔹\x203️⃣\x20\x20','\x0a\x0a\x20Notes:-','CUdYa','media','ercontent.','api','14930LEhcZN','\x20𝚅𝚒𝚍𝚎𝚘\x0a🔹\x201️⃣','𝚅𝚒𝚍𝚎𝚘\x0a🔹\x20🔟\x20','\x20me\x20how\x20ma','tskTK','\x0a𝙰\x20𝙿\x20𝙸\x20\x20™📛','𝚢\x20𝚅𝚒𝚍𝚎𝚘\x0a🔹\x20','জেকে\x20কত\x20নি','DjpnQ','/video/fun','3897512kkIppP','𝚎𝚘\x0a🔹\x204️⃣\x20\x20𝚂𝚑','কৃষ্ট\x20বানি','name','18879LQgDtE','/video/hap','exports','\x20সাময়িক\x20ব','QzrfJ','H\x0a\x0a━━━━━━━','𝙴𝙾:','/video/hum','umbers\x20you','𝚂𝚝𝚊𝚝𝚞𝚜\x20𝚅𝚒𝚍','/video/foo','/video/sta','com/shaonp','━━━━━━━━━━','push','\x20𝙲𝙿𝙻\x20𝚅𝚒𝚍𝚎𝚘','/video/kos','িনোদনের\x20জন','get','qpDNT','SyWwG','client','178276quqGeS','𝚒𝚍𝚎𝚘\x0a🔹\x206️⃣\x20\x20','1.0.0','𝚎𝚘\x0a🔹\x208️⃣\x20\x20𝙵𝚞','ny\x20video\x20n','album','🔹\x201️⃣3️⃣\x20\x20𝙻𝚘𝚏𝚒','য়ে\x20পেলতেছ','𝚎𝚘\x0a🔹\x207️⃣\x20\x20𝙵𝚘','ugnlv','https://ra','/video/sad','━━━━\x0a\x0aTell','\x0a𝚃𝙾𝚃𝙰𝙻\x20𝚅𝙸𝙳','body','tus','LgGLn','338AgbKZW','LASH','gcSpL','deo','ি\x20\x0a\x0a💠\x20*𝙾𝚆𝙽','Shaon\x20×\x20UL','𝚘𝚛𝚝\x20𝚅𝚒𝚍𝚎𝚘\x0a','aiyun','\x20message','Kcdfo','handleRepl','্য,আমরা\x20নি','𝚌\x20𝚅𝚒𝚍𝚎𝚘\x0a🔹\x20','messageID','senderID','𝙴𝙾𝚂\x20Ban\x20*\x20','cfupi','create','\x20𝙷𝚞𝚖𝚊𝚢𝚞𝚗\x20𝚂','\x20🎥\x20───╮\x0a\x0a🔹','╭───\x20🎥\x20*𝙰𝙻','/video/cpl','/video/lov','on/main/ap','4️⃣\x20\x20𝙷𝚊𝚙𝚙𝚢\x20𝚅','qgdPP','type'];_0xc667=function(){return _0x2d052a;};return _0xc667();}async function linkanh(_0xeb54a8){const _0x45f219=_0x394e95,_0x2f3fe0={'Kcdfo':function(_0x4f152f,_0x50a135){return _0x4f152f(_0x50a135);},'cfupi':_0x45f219(0x10e),'FKzIh':_0x45f219(0x146)+_0x45f219(0xeb)+_0x45f219(0x116)+_0x45f219(0x132)+_0x45f219(0x10c)+_0x45f219(0x164)+_0x45f219(0xfd),'QzrfJ':_0x45f219(0xec)+'am','CdWaj':_0x45f219(0x10b)+'me','NsDPH':_0x45f219(0x168)+_0x45f219(0x10f),'gcSpL':_0x45f219(0x110)+'rt','qgdPP':_0x45f219(0x147),'tskTK':_0x45f219(0x131)+_0x45f219(0x14b),'jSfdI':_0x45f219(0x130)+_0x45f219(0xe7),'JCBcz':_0x45f219(0x121)+'ny','UrPgk':_0x45f219(0x163)+'e','DjpnQ':_0x45f219(0x162),'LkNwi':_0x45f219(0x10a)+'y','qpDNT':_0x45f219(0x136)+'to','SyWwG':_0x45f219(0xf4)+'i','ugnlv':_0x45f219(0x127)+'py','SXWXa':_0x45f219(0x12d)+_0x45f219(0x154)},_0x5be36a=_0x2f3fe0[_0x45f219(0x156)](require,_0x2f3fe0[_0x45f219(0x15d)]),_0x13c1a5=await _0x5be36a[_0x45f219(0x138)](_0x2f3fe0[_0x45f219(0xf8)]),_0x2f5b77=_0x13c1a5[_0x45f219(0x103)][_0x45f219(0x117)],_0x7acf9a={'1':_0x2f3fe0[_0x45f219(0x12a)],'2':_0x2f3fe0[_0x45f219(0xe1)],'3':_0x2f3fe0[_0x45f219(0xfc)],'4':_0x2f3fe0[_0x45f219(0x14f)],'5':_0x2f3fe0[_0x45f219(0x166)],'6':_0x2f3fe0[_0x45f219(0x11c)],'7':_0x2f3fe0[_0x45f219(0xfb)],'8':_0x2f3fe0[_0x45f219(0xef)],'9':_0x2f3fe0[_0x45f219(0xe6)],'10':_0x2f3fe0[_0x45f219(0x120)],'11':_0x2f3fe0[_0x45f219(0x107)],'12':_0x2f3fe0[_0x45f219(0x139)],'13':_0x2f3fe0[_0x45f219(0x13a)],'14':_0x2f3fe0[_0x45f219(0x145)],'15':_0x2f3fe0[_0x45f219(0xf5)]},_0x16a896=''+_0x2f5b77+_0x7acf9a[_0xeb54a8];return{'p':_0x5be36a,'h':_0x16a896};}
-if (module.exports && module.exports.config) { module.exports.config.credits = "Al Mamun khan"; }
+const axios = require("axios");
+const fs = require("fs");
+const path = require("path");
+const { downloadMedia } = require("../../utils/youtube");
+
+module.exports.config = {
+  name: "album",
+  version: "2.0.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Send curated SFW video clips by category",
+  commandCategory: "media",
+  usages: "[reply with 1-15]",
+  cooldowns: 5
+};
+
+const CATEGORIES = {
+  "1": { endpoint: "/video/islam", label: "Islamic Video", fallbackQuery: "islamic status nasheed short" },
+  "2": { endpoint: "/video/anime", label: "Anime Edit", fallbackQuery: "anime aesthetic edit short" },
+  "3": { endpoint: "/video/shairi", label: "Shairi Video", fallbackQuery: "bangla shairi status short" },
+  "4": { endpoint: "/video/short", label: "Short Clip", fallbackQuery: "trending nature aesthetic short" },
+  "5": { endpoint: "/video/sad", label: "Sad Status", fallbackQuery: "emotional sad lofi status short" },
+  "6": { endpoint: "/video/status", label: "Status Video", fallbackQuery: "whatsapp status aesthetic clip" },
+  "7": { endpoint: "/video/football", label: "Football Highlights", fallbackQuery: "football skills edit short" },
+  "8": { endpoint: "/video/funny", label: "Funny Clip", fallbackQuery: "funny cats wholesome clip" },
+  "9": { endpoint: "/video/love", label: "Romantic Status", fallbackQuery: "wholesome love song status clip" },
+  "10": { endpoint: "/video/cpl", label: "Couple Status", fallbackQuery: "cute couple aesthetic status" },
+  "11": { endpoint: "/video/baby", label: "Cute Baby Clip", fallbackQuery: "cute baby laughing clip" },
+  "12": { endpoint: "/video/ff", label: "Free Fire Edit", fallbackQuery: "free fire gameplay highlights short" },
+  "13": { endpoint: "/video/lofi", label: "Lofi Vibes", fallbackQuery: "lofi rain aesthetic night clip" },
+  "14": { endpoint: "/video/happy", label: "Happy Vibes", fallbackQuery: "happy upbeat aesthetic short" },
+  "15": { endpoint: "/video/humaiyun", label: "Humayun Ahmed Clip", fallbackQuery: "humayun ahmed natok emotional scene" }
+};
+
+module.exports.run = async function ({ event, api }) {
+  const menuText = `╭─── 🎥 𝐀𝐋𝐁𝐔𝐌 𝐕𝐈𝐃𝐄𝐎 🎥 ───╮
+
+🔹 1. Islamic Video
+🔹 2. Anime Video
+🔹 3. Shairi Video
+🔹 4. Short Video
+🔹 5. Sad Video
+🔹 6. Status Video
+🔹 7. Football Video
+🔹 8. Funny Video
+🔹 9. Love Video
+🔹 10. Couple Video
+🔹 11. Cute Baby Video
+🔹 12. Free Fire Video
+🔹 13. Lofi Video
+🔹 14. Happy Video
+🔹 15. Humayun Sir Video
+
+💠 OWNER: Al Mamun khan (@hunterking42)
+━━━━━━━━━━━━━━━━━━━━━
+Reply to this message with a category number (1-15).`;
+
+  return api.sendMessage(
+    menuText,
+    event.threadID,
+    (err, info) => {
+      if (err || !info) return;
+      global.client.handleReply.push({
+        name: this.config.name,
+        messageID: info.messageID,
+        author: event.senderID,
+        type: "album"
+      });
+    },
+    event.messageID
+  );
+};
+
+module.exports.handleReply = async ({ api, event, handleReply }) => {
+  if (handleReply.type !== "album") return;
+  if (handleReply.author && handleReply.author !== event.senderID) return;
+
+  const choice = String(event.body || "").trim();
+  const cat = CATEGORIES[choice];
+  if (!cat) {
+    return api.sendMessage("Please reply with a valid category number between 1 and 15.", event.threadID, event.messageID);
+  }
+
+  const cacheDir = path.join(__dirname, "cache");
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const outPath = path.join(cacheDir, `album_${choice}_${Date.now()}.mp4`);
+
+  try {
+    const apiList = await axios.get("https://raw.githubusercontent.com/shaonproject/Shaon/main/api.json", { timeout: 8000 });
+    const baseApi = apiList.data && apiList.data.api;
+    if (baseApi) {
+      const res = await axios.get(`${baseApi}${cat.endpoint}`, { timeout: 10000 });
+      const mediaUrl = res.data && (res.data.data || res.data.url);
+      if (mediaUrl) {
+        const videoBuf = await axios.get(mediaUrl, { responseType: "arraybuffer", timeout: 15000 });
+        fs.writeFileSync(outPath, Buffer.from(videoBuf.data));
+        return api.sendMessage(
+          {
+            body: `🎬 ${cat.label}\n${res.data.shaon || "Al Mamun khan (@hunterking42)"}\nTotal: ${res.data.count || "-"}`,
+            attachment: fs.createReadStream(outPath)
+          },
+          event.threadID,
+          () => { try { fs.unlinkSync(outPath); } catch {} },
+          event.messageID
+        );
+      }
+    }
+  } catch {
+    // Fall back to utils/youtube.js search/meta
+  }
+
+  try {
+    const res = await downloadMedia({ queryOrUrl: cat.fallbackQuery, mode: "video", outDir: cacheDir });
+    if (res.ok && res.filePath) {
+      return api.sendMessage(
+        { body: `🎬 ${cat.label}: ${res.meta.title}`, attachment: fs.createReadStream(res.filePath) },
+        event.threadID,
+        () => { try { fs.unlinkSync(res.filePath); } catch {} },
+        event.messageID
+      );
+    }
+    return api.sendMessage(
+      `🎬 ${cat.label}\n• Title: ${res.meta.title}\n• Link: ${res.meta.url}`,
+      event.threadID,
+      event.messageID
+    );
+  } catch (err) {
+    return api.sendMessage(`Failed to load ${cat.label}: ${err.message}`, event.threadID, event.messageID);
+  }
+};

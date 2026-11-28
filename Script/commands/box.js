@@ -1,119 +1,136 @@
+const fs = require("fs-extra");
+const path = require("path");
+const { fetchImageBuffer, getBrandBannerPath } = require("../../utils/canvasTemplates");
+
 module.exports.config = {
-	name: "group",
-	version: "1.0.0",
-	hasPermssion: 0,
-	credits: "Al Mamun khan",
-    description: "Parent group settingst.",
-	commandCategory: "box",
-	usages: "[name/emoji/admin/image/info]",
-	cooldowns: 1,
-	dependencies: {
-		"request":"",
-		"fs-extra":""
-}
+  name: "group",
+  version: "1.1.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Manage group settings (name, emoji, admin, image, info)",
+  commandCategory: "box",
+  usages: "[name/emoji/admin/image/info]",
+  cooldowns: 1
 };
 
-module.exports.run = async({api, event, args}) => {
-	const fs = global.nodemodule["fs-extra"];
-	const request = global.nodemodule["request"];
-	 if (args.length == 0) return api.sendMessage(`You can use:\n/groupemoji [icon]\n\n/groupname [the box name needs to be changed]\n\n/groupimage [rep any image needs to be set as group chat image]\n\n/gcadmin [tag] => it will give qtv to the person tagged\n\n/groupinfo => All group information !
-`, event.threadID, event.messageID);
+module.exports.run = async ({ api, event, args }) => {
+  const sub = String(args[0] || "").toLowerCase();
+  const replyText = event.messageReply && event.messageReply.body ? event.messageReply.body : "";
 
+  if (!sub) {
+    return api.sendMessage(
+      "Group commands:\n• group name [new name]\n• group emoji [emoji]\n• group image (reply to image)\n• group admin [@mention or reply]\n• group info",
+      event.threadID,
+      event.messageID
+    );
+  }
 
-	if (args[0] == "name") {
-var content = args.join(" ");
-var c = content.slice(4, 99) || event.messageReply.body;
-api.setTitle(`${c } `, event.threadID);
- }
-	if (args[0] == "emoji") {
-const name = args[1] || event.messageReply.body;
-api.changeThreadEmoji(name, event.threadID)
+  if (sub === "name") {
+    const newName = args.slice(1).join(" ").trim() || replyText.trim();
+    if (!newName) return api.sendMessage("Please provide a group name.", event.threadID, event.messageID);
+    return api.setTitle(newName, event.threadID);
+  }
 
- }
-if(args[0] == "me"){
-	 if (args[1] == "admin") {
-		const threadInfo = await api.getThreadInfo(event.threadID)
-		const find = threadInfo.adminIDs.find(el => el.id == api.getCurrentUserID());
-		if(!find) api.sendMessage("BOT needs to throw admin to use ?", event.threadID, event.messageID)
-	  else if(!global.config.ADMINBOT.includes(event.senderID)) api.sendMessage("Cunt powers ?", event.threadID, event.messageID)
-     else api.changeAdminStatus(event.threadID, event.senderID, true);
-     }
-} 
-if (args[0] == "admin") {
+  if (sub === "emoji") {
+    const emoji = args[1] || replyText.trim();
+    if (!emoji) return api.sendMessage("Please provide an emoji.", event.threadID, event.messageID);
+    return api.changeThreadEmoji(emoji, event.threadID);
+  }
 
-if (args.join().indexOf('@') !== -1){
-	 namee = Object.keys(event.mentions)}
-else namee = args[1]
-if (event.messageReply) {namee = event.messageReply.senderID}
+  if (sub === "me" && String(args[1] || "").toLowerCase() === "admin") {
+    const threadInfo = await api.getThreadInfo(event.threadID);
+    const botIsAdmin = (threadInfo.adminIDs || []).some((el) => el.id == api.getCurrentUserID());
+    if (!botIsAdmin) return api.sendMessage("The bot needs group admin rights first.", event.threadID, event.messageID);
+    if (!Array.isArray(global.config.ADMINBOT) || !global.config.ADMINBOT.includes(String(event.senderID))) {
+      return api.sendMessage("Only Bot Admins can use this option.", event.threadID, event.messageID);
+    }
+    return api.changeAdminStatus(event.threadID, event.senderID, true);
+  }
 
-const threadInfo = await api.getThreadInfo(event.threadID)
-const findd = threadInfo.adminIDs.find(el => el.id == namee);
-const find = threadInfo.adminIDs.find(el => el.id == api.getCurrentUserID());
-const finddd = threadInfo.adminIDs.find(el => el.id == event.senderID);
+  if (sub === "admin") {
+    let targetId = args[1];
+    if (event.mentions && Object.keys(event.mentions).length > 0) {
+      targetId = Object.keys(event.mentions)[0];
+    } else if (event.messageReply && event.messageReply.senderID) {
+      targetId = event.messageReply.senderID;
+    }
+    if (!targetId) return api.sendMessage("Please tag or reply to a user.", event.threadID, event.messageID);
 
-if (!finddd) return api.sendMessage("You are not a box admin ?", event.threadID, event.messageID);		
-if(!find) {api.sendMessage("Don't throw the admin using the cock?", event.threadID, event.messageID)}
-if (!findd) {api.changeAdminStatus(event.threadID, namee, true);}
-else api.changeAdminStatus(event.threadID, namee, false)
- }
+    const threadInfo = await api.getThreadInfo(event.threadID);
+    const admins = threadInfo.adminIDs || [];
+    const senderIsAdmin = admins.some((el) => el.id == event.senderID);
+    const botIsAdmin = admins.some((el) => el.id == api.getCurrentUserID());
+    const targetIsAdmin = admins.some((el) => el.id == targetId);
 
-if (args[0] == "image") {
+    if (!senderIsAdmin) return api.sendMessage("Only a group admin can change admin status.", event.threadID, event.messageID);
+    if (!botIsAdmin) return api.sendMessage("The bot needs group admin permission to do this.", event.threadID, event.messageID);
+    return api.changeAdminStatus(event.threadID, targetId, !targetIsAdmin);
+  }
 
-if (event.type !== "message_reply") return api.sendMessage("❌ You must reply to a certain audio, video, or photo", event.threadID, event.messageID);
-	if (!event.messageReply.attachments || event.messageReply.attachments.length == 0) return api.sendMessage("❌ You must reply to a certain audio, video, or photo", event.threadID, event.messageID);
-	if (event.messageReply.attachments.length > 1) return api.sendMessage(`Please reply only one audio, video, photo!`, event.threadID, event.messageID);
-	 var callback = () => api.changeGroupImage(fs.createReadStream(__dirname + "/cache/1.png"), event.threadID, () => fs.unlinkSync(__dirname + "/cache/1.png"));	
-      return request(encodeURI(event.messageReply.attachments[0].url)).pipe(fs.createWriteStream(__dirname+'/cache/1.png')).on('close',() => callback());
-      };
-if (args[0] == "info") {
-		var threadInfo = await api.getThreadInfo(event.threadID);
-		let threadMem = threadInfo.participantIDs.length;
-	var gendernam = [];
-	var gendernu = [];
-	var nope = [];
-	for (let z in threadInfo.userInfo) {
-		var gioitinhone = threadInfo.userInfo[z].gender;
+  if (sub === "image") {
+    if (
+      event.type !== "message_reply" ||
+      !event.messageReply ||
+      !Array.isArray(event.messageReply.attachments) ||
+      event.messageReply.attachments.length !== 1
+    ) {
+      return api.sendMessage("❌ Please reply to a single image.", event.threadID, event.messageID);
+    }
+    const cacheDir = path.join(__dirname, "cache");
+    fs.mkdirSync(cacheDir, { recursive: true });
+    const imgPath = path.join(cacheDir, `group_img_${Date.now()}.png`);
+    const buf = await fetchImageBuffer(event.messageReply.attachments[0].url);
+    fs.writeFileSync(imgPath, buf);
+    return api.changeGroupImage(fs.createReadStream(imgPath), event.threadID, () => {
+      try { fs.unlinkSync(imgPath); } catch {}
+    });
+  }
 
-		var nName = threadInfo.userInfo[z].name;
+  if (sub === "info") {
+    const threadInfo = await api.getThreadInfo(event.threadID);
+    const threadMem = (threadInfo.participantIDs || []).length;
+    let nam = 0;
+    let nu = 0;
+    for (const z in threadInfo.userInfo || {}) {
+      const gender = threadInfo.userInfo[z].gender;
+      if (gender === "MALE") nam++;
+      else if (gender === "FEMALE") nu++;
+    }
+    const qtv2 = threadInfo.adminIDs || [];
+    let listad = "";
+    for (const admin of qtv2) {
+      try {
+        const infu = await api.getUserInfo(admin.id);
+        listad += `• ${(infu[admin.id] && infu[admin.id].name) || admin.id}\n`;
+      } catch {
+        listad += `• ${admin.id}\n`;
+      }
+    }
+    const approvalText = threadInfo.approvalMode ? "✅ Turn on" : "❎ Turn off";
+    const body = `GC Name: ${threadInfo.threadName || "Group"}\nGC ID: ${threadInfo.threadID}\nApproval: ${approvalText}\nEmoji: ${threadInfo.emoji || "👍"}\nMembers: ${threadMem} (Male: ${nam}, Female: ${nu})\n\nAdministrators (${qtv2.length}):\n${listad}Total messages: ${threadInfo.messageCount || 0}`;
 
-		if (gioitinhone == 'MALE') {
-			gendernam.push(z + gioitinhone);
-		} else if (gioitinhone == 'FEMALE') {
-			gendernu.push(gioitinhone);
-		} else {
-			nope.push(nName);
-		}
-	}
-	var nam = gendernam.length;
-	var nu = gendernu.length;
-	let qtv = threadInfo.adminIDs.length;
-	let sl = threadInfo.messageCount;
-	let icon = threadInfo.emoji;
-	let threadName = threadInfo.threadName;
-	let id = threadInfo.threadID;
-	var listad = '';
-	var qtv2 = threadInfo.adminIDs;
-	for (let i = 0; i < qtv2.length; i++) {
-const infu = (await api.getUserInfo(qtv2[i].id));
-const name = infu[qtv2[i].id].name;
-		listad += '•' + name + '\n';
-	}
-	let sex = threadInfo.approvalMode;
-	var pd = sex == false ? 'Turn off' : sex == true ? 'Turn on' : 'Kh';
-	var pdd = sex == false ? '❎' : sex == true ? '✅' : '⭕';
-	 var callback = () =>
-				api.sendMessage(
-					{
-						body: `GC Name: ${threadName}\nGC ID: ${id}\n${pdd} Approve: ${pd}\nEmoji: ${icon}\n-Information:\nTotal ${threadMem} members\nMale ${nam} members \nFemale: ${nu} members\n\nWith ${qtv} Administrators include:\n${listad}\nTotal number of messages: ${sl} msgs.`,
-						attachment: fs.createReadStream(__dirname + '/cache/1.png')
-					},
-					event.threadID,
-					() => fs.unlinkSync(__dirname + '/cache/1.png'),
-					event.messageID
-				);
-			return request(encodeURI(`${threadInfo.imageSrc}`))
-				.pipe(fs.createWriteStream(__dirname + '/cache/1.png'))
-				.on('close', () => callback());
+    const cacheDir = path.join(__dirname, "cache");
+    fs.mkdirSync(cacheDir, { recursive: true });
+    const imgPath = path.join(cacheDir, `group_info_${Date.now()}.png`);
 
-	}	  
-}
+    if (threadInfo.imageSrc) {
+      try {
+        const buf = await fetchImageBuffer(threadInfo.imageSrc);
+        fs.writeFileSync(imgPath, buf);
+        return api.sendMessage(
+          { body, attachment: fs.createReadStream(imgPath) },
+          event.threadID,
+          () => { try { fs.unlinkSync(imgPath); } catch {} },
+          event.messageID
+        );
+      } catch {}
+    }
+
+    const banner = getBrandBannerPath();
+    return api.sendMessage(
+      banner && fs.existsSync(banner) ? { body, attachment: fs.createReadStream(banner) } : body,
+      event.threadID,
+      event.messageID
+    );
+  }
+};
