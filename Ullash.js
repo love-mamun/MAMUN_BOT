@@ -1,7 +1,7 @@
 const { spawn } = require("child_process");
 const axios = require("axios");
 const logger = require("./utils/log");
-const { syncAppStateFromEnv, syncConfigFromEnv } = require("./utils/fbstate");
+const { syncAppStateFromEnv, syncConfigFromEnv, ensureDatabaseModels } = require("./utils/fbstate");
 const { startKeepAlive } = require("./utils/keepalive");
 
 ///////////////////////////////////////////////////////////
@@ -10,6 +10,7 @@ const { startKeepAlive } = require("./utils/keepalive");
 
 let appStateStatus = { ready: false, written: false, source: null, count: 0 };
 try {
+    ensureDatabaseModels(__dirname);
     syncConfigFromEnv({ env: process.env, configPath: `${__dirname}/config.json` });
     appStateStatus = syncAppStateFromEnv({ env: process.env, rootDir: __dirname });
     if (appStateStatus.written) {

@@ -6,8 +6,8 @@
   "scripts": {
       "dev": "node Ullash.js",
       "start": "node Ullash.js",
-      "build": "node --check Ullash.js && node --check utils/fbstate.js && node --check utils/keepalive.js && node --check includes/database/index.js && node --check includes/database/model.js",
-      "lint": "node --check Ullash.js && node --check utils/fbstate.js && node --check utils/keepalive.js && node --check includes/database/index.js && node --check includes/database/model.js",
+      "build": "node --check Ullash.js && node --check utils/fbstate.js && node --check utils/keepalive.js && node --check includes/database/index.js",
+      "lint": "node --check Ullash.js && node --check utils/fbstate.js && node --check utils/keepalive.js && node --check includes/database/index.js",
       "login": "node login",
       "test": "node --test utils/*.test.js"
   },

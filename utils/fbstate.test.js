@@ -6,7 +6,8 @@ const path = require("node:path");
 const {
   parseFbState,
   syncAppStateFromEnv,
-  syncConfigFromEnv
+  syncConfigFromEnv,
+  ensureDatabaseModels
 } = require("./fbstate");
 
 test("parseFbState parses standard JSON array cookies", () => {
@@ -102,4 +103,15 @@ test("syncConfigFromEnv updates BOTNAME, PREFIX, ADMINBOT, and NDH from env", ()
   assert.equal(updated.PREFIX, "/");
   assert.deepEqual(updated.ADMINBOT, ["10001", "10002"]);
   assert.deepEqual(updated.NDH, ["20001", "20002"]);
+});
+
+test("ensureDatabaseModels creates missing model files cleanly", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "db-models-test-"));
+  const created = ensureDatabaseModels(tmpDir);
+  assert.equal(created, 4);
+  assert.equal(fs.existsSync(path.join(tmpDir, "includes/database/model.js")), true);
+  assert.equal(fs.existsSync(path.join(tmpDir, "includes/database/models/users.js")), true);
+  assert.equal(fs.existsSync(path.join(tmpDir, "includes/database/models/threads.js")), true);
+  assert.equal(fs.existsSync(path.join(tmpDir, "includes/database/models/currencies.js")), true);
+  assert.equal(ensureDatabaseModels(tmpDir), 0);
 });

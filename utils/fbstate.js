@@ -219,11 +219,34 @@ function syncConfigFromEnv({ env = process.env, configPath = path.join(process.c
   return changed;
 }
 
+function ensureDatabaseModels(rootDir = process.cwd()) {
+  const dbDir = path.join(rootDir, "includes", "database");
+  const modelsDir = path.join(dbDir, "models");
+  fs.mkdirSync(modelsDir, { recursive: true });
+
+  const files = {
+    [path.join(dbDir, "model.js")]: `module.exports = function (input) {\n\tconst force = false;\n\n\tconst Users = require("./models/users")(input);\n\tconst Threads = require("./models/threads")(input);\n\tconst Currencies = require("./models/currencies")(input);\n\n\tUsers.sync({ force });\n\tThreads.sync({ force });\n\tCurrencies.sync({ force });\n\n\treturn {\n\t\tmodel: {\n\t\t\tUsers,\n\t\t\tThreads,\n\t\t\tCurrencies\n\t\t},\n\t\tuse: function (modelName) {\n\t\t\treturn this.model[\`\${modelName}\`];\n\t\t}\n\t};\n};\n`,
+    [path.join(modelsDir, "users.js")]: `module.exports = function({ sequelize, Sequelize }) {\n\tlet Users = sequelize.define('Users', {\n\t\tnum: {\n\t\t\ttype: Sequelize.INTEGER,\n\t\t\tprimaryKey: true,\n\t\t\tautoIncrement: true\n\t\t},\n\t\tuserID: {\n\t\t\ttype: Sequelize.BIGINT,\n\t\t\tunique: true\n\t\t},\n\t\tname: {\n\t\t\ttype: Sequelize.STRING\n\t\t},\n\t\tdata: {\n\t\t\ttype: Sequelize.JSON\n\t\t}\n\t});\n\n\treturn Users;\n};\n`,
+    [path.join(modelsDir, "threads.js")]: `module.exports = function({ sequelize, Sequelize }) {\n\tlet Threads = sequelize.define('Threads', {\n\t\tnum: {\n\t\t\ttype: Sequelize.INTEGER,\n\t\t\tprimaryKey: true,\n\t\t\tautoIncrement: true\n\t\t},\n\t\tthreadID: {\n\t\t\ttype: Sequelize.BIGINT,\n\t\t\tunique: true\n\t\t},\n\t\tthreadInfo: {\n\t\t\ttype: Sequelize.JSON\n\t\t},\n\t\tdata: {\n\t\t\ttype: Sequelize.JSON\n\t\t}\n\t});\n\n\treturn Threads;\n};\n`,
+    [path.join(modelsDir, "currencies.js")]: `module.exports = function({ sequelize, Sequelize }) {\n\tlet Currencies = sequelize.define('Currencies', {\n\t\tnum: {\n\t\t\ttype: Sequelize.INTEGER,\n\t\t\tprimaryKey: true,\n\t\t\tautoIncrement: true\n\t\t},\n\t\tuserID: {\n\t\t\ttype: Sequelize.BIGINT,\n\t\t\tunique: true\n\t\t},\n\t\tmoney: {\n\t\t\ttype: Sequelize.BIGINT,\n\t\t\tdefaultValue: 0\n\t\t},\n\t\texp: {\n\t\t\ttype: Sequelize.BIGINT,\n\t\t\tdefaultValue: 0\n\t\t},\n\t\tdata: {\n\t\t\ttype: Sequelize.JSON\n\t\t}\n\t});\n\n\treturn Currencies;\n};\n`
+  };
+
+  let created = 0;
+  for (const [filePath, content] of Object.entries(files)) {
+    if (!fs.existsSync(filePath)) {
+      fs.writeFileSync(filePath, content, "utf8");
+      created += 1;
+    }
+  }
+  return created;
+}
+
 module.exports = {
   ENV_COOKIE_KEYS,
   parseFbState,
   resolveAppStatePath,
   hasValidAppStateFile,
   syncAppStateFromEnv,
-  syncConfigFromEnv
+  syncConfigFromEnv,
+  ensureDatabaseModels
 };
