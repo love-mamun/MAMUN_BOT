@@ -1,84 +1,63 @@
+const fs = require("fs-extra");
+const path = require("path");
+const { createCanvas } = require("canvas");
+const { loadImageSafe, wrapCanvasText, renderComparisonMemeCard } = require("../../utils/canvasTemplates");
+
 module.exports.config = {
   name: "drake",
-  version: "1.0.0",
+  version: "1.1.0",
   hasPermssion: 0,
   credits: "Al Mamun khan",
-  description: "drake",
-  commandCategory: "Tiện ích",
+  description: "Drake comparison meme generator",
+  commandCategory: "Edit-IMG",
   usages: "[text 1] | [text 2]",
-  cooldowns: 10
+  cooldowns: 5
 };
 
-module.exports.wrapText = (ctx, text, maxWidth) => {
-  return new Promise((resolve) => {
-    if (ctx.measureText(text).width < maxWidth) return resolve([text]);
-    if (ctx.measureText("W").width > maxWidth) return resolve(null);
-    const words = text.split(" ");
-    const lines = [];
-    let line = "";
-    while (words.length > 0) {
-      let split = false;
-      while (ctx.measureText(words[0]).width >= maxWidth) {
-        const temp = words[0];
-        words[0] = temp.slice(0, -1);
-        if (split) words[1] = `${temp.slice(-1)}${words[1]}`;
-        else {
-          split = true;
-          words.splice(1, 0, temp.slice(-1));
-        }
-      }
-      if (ctx.measureText(`${line}${words[0]}`).width < maxWidth)
-        line += `${words.shift()} `;
-      else {
-        lines.push(line.trim());
-        line = "";
-      }
-      if (words.length === 0) lines.push(line.trim());
+module.exports.run = async function ({ api, event, args }) {
+  const { threadID, messageID } = event;
+  const parts = args.join(" ").split("|").map((s) => s.trim());
+  const topText = parts[0] || "";
+  const bottomText = parts[1] || "";
+  if (!topText && !bottomText) {
+    return api.sendMessage("Format: drake <text 1> | <text 2>", threadID, messageID);
+  }
+
+  const cacheDir = path.join(__dirname, "cache");
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const outPath = path.join(cacheDir, `drake_${Date.now()}.png`);
+
+  try {
+    const baseImage = await loadImageSafe("https://i.imgur.com/qmkwLUx.png");
+    let buf;
+    if (baseImage) {
+      const canvas = createCanvas(baseImage.width, baseImage.height);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(baseImage, 0, 0, canvas.width, canvas.height);
+      ctx.font = "bold 28px Sans";
+      ctx.fillStyle = "#000000";
+      ctx.textAlign = "center";
+      ctx.fillText(wrapCanvasText(ctx, topText, 440).join("\n"), 464, 129);
+      ctx.fillText(wrapCanvasText(ctx, bottomText, 440).join("\n"), 464, 339);
+      buf = canvas.toBuffer("image/png");
+    } else {
+      buf = await renderComparisonMemeCard({
+        title: "Drake Meme",
+        topLabel: "🙅‍♂️ Nope",
+        bottomLabel: "👉 Yes",
+        topText,
+        bottomText
+      });
     }
-    return resolve(lines);
-  });
-};
 
-module.exports.run = async function ({ api, event, args, Users }) {
-  let { senderID, threadID, messageID } = event;
-  const { loadImage, createCanvas } = require("canvas");
-  const Canvas = global.nodemodule["canvas"];
-  const request = require('request');
-  const fs = global.nodemodule["fs-extra"];
-  const axios = global.nodemodule["axios"];
-  let pathImg = __dirname + `/cache/drake.png`;
-  const text = args.join(" ").trim().replace(/\s+/g, " ").replace(/(\s+\|)/g, "|").replace(/\|\s+/g, "|").split("|");
-  let getImage = (
-    await axios.get(encodeURI(`https://i.imgur.com/qmkwLUx.png`), {
-      responseType: "arraybuffer",
-    })
-  ).data;
-  fs.writeFileSync(pathImg, Buffer.from(getImage, "utf-8"));
-if(!fs.existsSync(__dirname+'/cache/SVN-Arial 2.ttf')) { 
-      let getfont = (await axios.get(`https://drive.google.com/u/0/uc?id=11YxymRp0y3Jle5cFBmLzwU89XNqHIZux&export=download`, { responseType: "arraybuffer" })).data;
-       fs.writeFileSync(__dirname+"/cache/SVN-Arial 2.ttf", Buffer.from(getfont, "utf-8"));
-    };
-  let baseImage = await loadImage(pathImg);
-  let canvas = createCanvas(baseImage.width, baseImage.height);
-  let ctx = canvas.getContext("2d");
-  ctx.drawImage(baseImage, 0, 0, canvas.width, canvas.height);
-  Canvas.registerFont(__dirname+`/cache/SVN-Arial 2.ttf`, {
-        family: "SVN-Arial 2"
-    });
-  ctx.font = "30px SVN-Arial 2";
-  ctx.fillStyle = "#000000";
-  ctx.textAlign = "center";
-  const line = await this.wrapText(ctx, text[0], 464);
-  const lines = await this.wrapText(ctx, text[1], 464);
-  ctx.fillText(line.join("\n"), 464, 129)
-  ctx.fillText(lines.join("\n"), 464, 339)
-  ctx.beginPath();
-  const imageBuffer = canvas.toBuffer();
-  fs.writeFileSync(pathImg, imageBuffer);
-  return api.sendMessage(
-    { attachment: fs.createReadStream(pathImg) },
-    threadID,
-    () => fs.unlinkSync(pathImg),
-    messageID
-  );
+    fs.writeFileSync(outPath, buf);
+    return api.sendMessage(
+      { attachment: fs.createReadStream(outPath) },
+      threadID,
+      () => { try { fs.unlinkSync(outPath); } catch {} },
+      messageID
+    );
+  } catch (err) {
+    return api.sendMessage(`Failed to generate meme: ${err.message}`, threadID, messageID);
+  }
 };

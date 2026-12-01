@@ -1,41 +1,45 @@
+const fs = require("fs-extra");
+const path = require("path");
+const axios = require("axios");
+
 module.exports.config = {
-    name: "fbget",
-    version: "1.0.0",
-    hasPermssion: 0,
-    credits: "Al Mamun khan",
-    description: "Download video or record from fb",
+  name: "fbget",
+  version: "1.1.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Download audio or video from a replied Facebook media attachment",
   commandCategory: "utilities",
-  usages: "audio/video [link]",
-  cooldowns: 0
+  usages: "audio | video (reply to media)",
+  cooldowns: 3
 };
-module.exports.run = async function ({api,event,args})  {
-const axios = global.nodemodule['axios'];  
-const fs = global.nodemodule["fs-extra"];
-try { 
-  if(args[0] == 'audio'){
-        api.sendMessage(`Processing request!!!`, event.threadID, (err, info) => 
-            
-    setTimeout(() => {
-        api.unsendMessage(info.messageID) } , 20000),event.messageID);
-        const path = __dirname+`/cache/2.mp3`;
- let getPorn = (await axios.get(event.attachments[0].playableUrl,{ responseType:'arraybuffer'} )).data;
-  fs.writeFileSync(path, Buffer.from(getPorn, "utf-8"));
-return api.sendMessage({body : `Loaded success🥱`, 
-    attachment: fs.createReadStream(path)}, event.threadID, () => fs.unlinkSync(path),event.messageID);
-    }; 
-  }catch {return api.sendMessage(`Unable to process the request`,event.threadID,event.messageID)}
-    try { 
-      if(args[0] == 'video'){
-            api.sendMessage(`Processing request!!!`, event.threadID, (err, info) =>
 
+module.exports.run = async function ({ api, event, args }) {
+  const mode = String(args[0] || "video").toLowerCase();
+  if (mode !== "audio" && mode !== "video") {
+    return api.sendMessage("ব্যবহার: যেকোনো ভিডিও/অডিও মেসেজে রিপ্লাই দিয়ে `fbget video` অথবা `fbget audio` লিখুন।", event.threadID, event.messageID);
+  }
 
-    setTimeout(() => {
-        api.unsendMessage(info.messageID) } , 20000),event.messageID);
-            const path1 = __dirname+`/cache/1.mp4`;
- let getPorn = (await axios.get(event.attachments[0].playableUrl,{ responseType:'arraybuffer'} )).data;
-  fs.writeFileSync(path1, Buffer.from(getPorn, "utf-8"));
-return api.sendMessage({body : `Loaded success🥱`, 
-    attachment: fs.createReadStream(path1)}, event.threadID, () => fs.unlinkSync(path1),event.messageID);
-    }; 
-  }catch {return api.sendMessage(`Unable to process the request`,event.threadID,event.messageID)}
-}
+  const att = event.messageReply?.attachments?.[0] || event.attachments?.[0];
+  const mediaUrl = att?.playableUrl || att?.url;
+  if (!mediaUrl) {
+    return api.sendMessage("দয়া করে একটি Facebook ভিডিও বা অডিও মেসেজে রিপ্লাই দিয়ে কমান্ডটি দিন।", event.threadID, event.messageID);
+  }
+
+  const outDir = path.join(__dirname, "cache");
+  fs.mkdirSync(outDir, { recursive: true });
+  const ext = mode === "audio" ? "mp3" : "mp4";
+  const outPath = path.join(outDir, `fbget_${Date.now()}.${ext}`);
+
+  try {
+    const res = await axios.get(mediaUrl, { responseType: "arraybuffer", timeout: 20000 });
+    fs.writeFileSync(outPath, Buffer.from(res.data));
+    return api.sendMessage(
+      { body: `✅ ডাউনলোড সম্পন্ন হয়েছে (${mode})!`, attachment: fs.createReadStream(outPath) },
+      event.threadID,
+      () => { if (fs.existsSync(outPath)) fs.unlinkSync(outPath); },
+      event.messageID
+    );
+  } catch {
+    return api.sendMessage("❌ মিডিয়া ডাউনলোড করা যায়নি।", event.threadID, event.messageID);
+  }
+};

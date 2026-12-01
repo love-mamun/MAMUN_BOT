@@ -1,93 +1,142 @@
+const fs = require("fs");
+const path = require("path");
+const { createCanvas } = require("canvas");
+const { loadImageSafe, wrapCanvasText } = require("../../utils/canvasTemplates");
+
+const CHARACTER_PRESETS = [
+  { id: 1, name: "Naruto Uzumaki", color: "#f97316", accent: "#fb923c" },
+  { id: 2, name: "Sasuke Uchiha", color: "#4f46e5", accent: "#818cf8" },
+  { id: 3, name: "Gojo Satoru", color: "#0284c7", accent: "#38bdf8" },
+  { id: 4, name: "Tanjiro Kamado", color: "#059669", accent: "#34d399" },
+  { id: 5, name: "Nezuko Kamado", color: "#db2777", accent: "#f472b6" },
+  { id: 6, name: "Monkey D. Luffy", color: "#dc2626", accent: "#f87171" },
+  { id: 7, name: "Roronoa Zoro", color: "#15803d", accent: "#4ade80" },
+  { id: 8, name: "Levi Ackerman", color: "#334155", accent: "#94a3b8" },
+  { id: 9, name: "Eren Yeager", color: "#0f766e", accent: "#2dd4bf" },
+  { id: 10, name: "Mikasa Ackerman", color: "#be123c", accent: "#fb7185" },
+  { id: 11, name: "Sung Jinwoo", color: "#6d28d9", accent: "#a78bfa" },
+  { id: 12, name: "Itachi Uchiha", color: "#991b1b", accent: "#f87171" },
+  { id: 13, name: "Kakashi Hatake", color: "#475569", accent: "#cbd5e1" },
+  { id: 14, name: "Zero Two", color: "#e11d48", accent: "#fda4af" },
+  { id: 15, name: "Megumin", color: "#b91c1c", accent: "#fbbf24" },
+  { id: 16, name: "Hinata Hyuga", color: "#7c3aed", accent: "#c4b5fd" },
+  { id: 17, name: "Killua Zoldyck", color: "#2563eb", accent: "#60a5fa" },
+  { id: 18, name: "Sukuna", color: "#9f1239", accent: "#fb7185" },
+  { id: 19, name: "Yuji Itadori", color: "#ea580c", accent: "#fdba74" },
+  { id: 20, name: "Goku", color: "#d97706", accent: "#fcd34d" },
+  { id: 21, name: "Sakura Haruno", color: "#ec4899", accent: "#f9a8d4" }
+];
+
 module.exports.config = {
-	name: "banner",
-	version: "1.0.2",
-	hasPermssion: 0,
-	credits: "Al Mamun khan",
-	description: "generates banner with lots of characters available",
+  name: "banner",
+  version: "2.0.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Generate a custom anime cover banner",
   commandCategory: "game",
-	usages: "{number}|{name1}|{name2}|{name3}|{color}",
-    cooldowns: 5
+  usages: "{number}|{name1}|{name2}|{name3}|{color}",
+  cooldowns: 5
 };
-module.exports.run = async ({ api, event,args }) =>  {
-  const text1 = args.join(" ").trim().replace(/\s+/g, " ").replace(/(\s+\|)/g, "|").replace(/\|\s+/g, "|").split("|")[0] || "21";
-  const text2 = args.join(" ").trim().replace(/\s+/g, " ").replace(/(\s+\|)/g, "|").replace(/\|\s+/g, "|").split("|")[1] || "";
-  const text3 = args.join(" ").trim().replace(/\s+/g, " ").replace(/(\s+\|)/g, "|").replace(/\|\s+/g, "|").split("|")[2] || "";
-  const text4 = args.join(" ").trim().replace(/\s+/g, " ").replace(/(\s+\|)/g, "|").replace(/\|\s+/g, "|").split("|")[3] || "";
-  const color = args.join(" ").trim().replace(/\s+/g, " ").replace(/(\s+\|)/g, "|").replace(/\|\s+/g, "|").split("|")[4] || "";
-  
-    const { loadImage, createCanvas } = require("canvas");
-    const fs = require('fs')
-    const request = require('request');
-    const path = require('path');
-    const axios = require('axios');
-    const lengthchar = (await axios.get('https://run.mocky.io/v3/0dcc2ccb-b5bd-45e7-ab57-5dbf9db17864')).data
-    const Canvas = require('canvas');
-    let pathImg = __dirname + `/tad/avatar_1.png`;
-    let pathAva = __dirname + `/tad/avatar_2.png`;
-    let avtAnime = (
-      await axios.get(encodeURI(`${lengthchar[text1 - 1].imgAnime}`), { responseType: "arraybuffer" })).data;
-    fs.writeFileSync(pathAva, Buffer.from(avtAnime, "utf-8"));
-    let background = (await axios.get(encodeURI(`https://imgur.com/Ch778s2.png`), { responseType: "arraybuffer" })).data;
-    fs.writeFileSync(pathImg, Buffer.from(background, "utf-8"));
-     if (!fs.existsSync(__dirname +
-      `/tad/PastiOblique-7B0wK.otf`)) {
-      let getfon2t = (await axios.get(`https://github.com/hanakuUwU/font/raw/main/PastiOblique-7B0wK.otf`, { responseType: "arraybuffer" })).data;
-      fs.writeFileSync(__dirname + `/tad/PastiOblique-7B0wK.otf`, Buffer.from(getfon2t, "utf-8"));
-    };
-         if (!fs.existsSync(__dirname +
-      `/tad/gantellinesignature-bw11b.ttf`)) {
-      let getfon3t = (await axios.get(`https://github.com/hanakuUwU/font/raw/main/gantellinesignature-bw11b.ttf`, { responseType: "arraybuffer" })).data;
-      fs.writeFileSync(__dirname + `/tad/gantellinesignature-bw11b.ttf`, Buffer.from(getfon3t, "utf-8"));
-    };
-        if (!fs.existsSync(__dirname +
-      `/tad/UTM%20Bebas.ttf`)) {
-      let getfon3t2 = (await axios.get(`https://github.com/hanakuUwU/font/blob/main/UTM%20Bebas.ttf?raw=true`, { responseType: "arraybuffer" })).data;
-      fs.writeFileSync(__dirname + `/tad/UTM%20Bebas.ttf`, Buffer.from(getfon3t2, "utf-8"));
-    };
-    if(color == "no" || color == "No" || color == ""){
-     color_ = lengthchar[text1 - 1].colorBg
-    } else {
-      color_ = color
-    }
-    let a = await loadImage(pathImg);
-    let ab = await loadImage(pathAva);
-    let canvas = createCanvas(a.width, a.height);
-    let ctx = canvas.getContext("2d");
-     ctx.fillStyle = "#e6b030";
-    ctx.drawImage(a, 0, 0, canvas.width, canvas.height);
-     ctx.drawImage(ab, 1500, -400, 1980, 1980);
-     ctx.textAlign = "start";
-  Canvas.registerFont(__dirname + `/tad/PastiOblique-7B0wK.otf`, {
-    family: "PastiOblique-7B0wK"
-  });
-    ctx.fillStyle = color_ 
-    ctx.font = "370px PastiOblique-7B0wK";
-    ctx.fillText(text2, 500, 750);
-    ctx.textAlign = "start";
-  Canvas.registerFont(__dirname + `/tad/gantellinesignature-bw11b.ttf`, {
-    family: "gantellinesignature-bw11b"
-  });
-    ctx.fillStyle = "#fff"
-    ctx.font = "350px gantellinesignature-bw11b";
-    ctx.fillText(text3, 500, 680);
-    ctx.save();
-     Canvas.registerFont(__dirname + `/tad/UTM%20Bebas.ttf`, {
-    family: "Bebas"
-  });
-    ctx.textAlign = "end";
-    ctx.fillStyle = "#f56236"
-    ctx.font = "145px PastiOblique-7B0wK";
-    ctx.fillText(text4, 2100, 870);
+
+module.exports.run = async ({ api, event, args }) => {
+  const parts = args
+    .join(" ")
+    .trim()
+    .split("|")
+    .map((p) => p.trim());
+
+  const idxRaw = parseInt(parts[0], 10);
+  const preset =
+    CHARACTER_PRESETS[
+      Number.isFinite(idxRaw) && idxRaw >= 1 && idxRaw <= CHARACTER_PRESETS.length
+        ? idxRaw - 1
+        : 2
+    ];
+  const mainName = parts[1] || "Al Mamun khan";
+  const subName = parts[2] || preset.name;
+  const tagLine = parts[3] || "@hunterking42";
+  const customColor =
+    parts[4] && !/^no$/i.test(parts[4]) ? parts[4] : preset.color;
+
+  try {
+    const outDir = path.join(__dirname, "tad");
+    fs.mkdirSync(outDir, { recursive: true });
+    const outPath = path.join(outDir, `banner_${Date.now()}.png`);
+
+    const portraitUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(
+      `${preset.name} anime character portrait digital art vibrant clean background`
+    )}?width=640&height=640&nologo=true&safe=true`;
+    const portrait = await loadImageSafe(portraitUrl);
+
+    const canvas = createCanvas(1280, 720);
+    const ctx = canvas.getContext("2d");
+
+    const grad = ctx.createLinearGradient(0, 0, 1280, 720);
+    grad.addColorStop(0, "#0f172a");
+    grad.addColorStop(1, customColor);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1280, 720);
+
+    // Geometric accents
+    ctx.fillStyle = "rgba(255,255,255,0.06)";
     ctx.beginPath();
-    const imageBuffer = canvas.toBuffer();
-     fs.writeFileSync(pathImg, imageBuffer);
-  return api.sendMessage({
-    body: `Here's Your Photo`,
-    attachment: fs.createReadStream(pathImg)
-  },
-    event.threadID,
-    () => fs.unlinkSync(pathImg),
-    fs.unlinkSync(pathAva),
-    event.messageID
-  );
- }
+    ctx.arc(980, 360, 290, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = preset.accent;
+    ctx.fillRect(64, 150, 10, 420);
+
+    if (portrait) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(980, 360, 240, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(portrait, 740, 120, 480, 480);
+      ctx.restore();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(980, 360, 240, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = preset.accent;
+    ctx.font = "bold 24px Sans";
+    ctx.fillText(`CHARACTER #${preset.id} · ${preset.name.toUpperCase()}`, 100, 185);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 74px Sans";
+    const titleLines = wrapCanvasText(ctx, mainName, 600);
+    ctx.fillText(titleLines[0].slice(0, 24), 100, 295);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "36px Sans";
+    ctx.fillText(subName.slice(0, 36), 100, 370);
+
+    ctx.fillStyle = "rgba(255,255,255,0.14)";
+    ctx.fillRect(100, 430, 360, 56);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 26px Sans";
+    ctx.fillText(tagLine.slice(0, 28), 124, 467);
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "18px Sans";
+    ctx.fillText("MAMUN_BOT · Al Mamun khan (@hunterking42)", 100, 650);
+
+    fs.writeFileSync(outPath, canvas.toBuffer("image/png"));
+
+    return api.sendMessage(
+      {
+        body: `🎨 আপনার ব্যানার তৈরি হয়েছে! (${preset.name})`,
+        attachment: fs.createReadStream(outPath)
+      },
+      event.threadID,
+      () => {
+        if (fs.existsSync(outPath)) fs.unlinkSync(outPath);
+      },
+      event.messageID
+    );
+  } catch (err) {
+    return api.sendMessage("❌ ব্যানার তৈরি করতে সমস্যা হয়েছে।", event.threadID, event.messageID);
+  }
+};

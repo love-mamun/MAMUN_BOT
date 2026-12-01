@@ -1,60 +1,67 @@
+const fs = require("fs-extra");
+const path = require("path");
+const axios = require("axios");
+const { renderQuoteBoardCard } = require("../../utils/canvasTemplates");
+
 module.exports.config = {
- name: "islamick",
- version: "1.0.0",
- hasPermssion: 0,
- credits: "Al Mamun khan",
- description: "RANDOM islamic video",
- commandCategory: "Random video",
- usages: "Statusvideo",
- cooldowns: 2,
- dependencies: {
- "request":"",
- "fs-extra":"",
- "axios":""
- }
- 
+  name: "islamick",
+  version: "1.1.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Random Islamic video & reminder",
+  commandCategory: "Random video",
+  usages: "islamick",
+  cooldowns: 4
 };
 
-module.exports.run = async({api,event,args,Users,Threads,Currencies}) => {
-const axios = global.nodemodule["axios"];
-const request = global.nodemodule["request"];
-const fs = global.nodemodule["fs-extra"];
- var link = [
-"https://i.imgur.com/FbnZI40.mp4",
-"https://i.imgur.com/8k6OOZg.mp4",
-"https://i.imgur.com/lgQghHX.mp4",
-"https://i.imgur.com/D7HZFSg.mp4",
-"https://i.imgur.com/vUe9Zlv.mp4",
-"https://i.imgur.com/oxFuJYw.mp4",
-"https://i.imgur.com/OKKlDBN.mp4",
-"https://i.imgur.com/6wWebFc.mp4",
-"https://i.imgur.com/K2LTmaA.mp4",
-"https://i.imgur.com/i9vKvTd.mp4",
-"https://i.imgur.com/Y6uBzxx.mp4",
-"https://i.imgur.com/ULtFVPQ.mp4",
-"https://i.imgur.com/wX8WJh3.mp4",
-"https://i.imgur.com/6A42EIx.mp4",
-"https://i.imgur.com/ozRevxt.mp4",
-"https://i.imgur.com/Gd49ZSo.mp4",
-"https://i.imgur.com/xu6lBXk.mp4",
-"https://i.imgur.com/sDNohv4.mp4",
-"https://i.imgur.com/JBu2Ie3.mp4",
-"https://i.imgur.com/UaY42rq.mp4",
-"https://i.imgur.com/NFxf731.mp4",
-"https://i.imgur.com/vv1HsMC.mp4",
-"https://i.imgur.com/Y8MPzLv.mp4",
-"https://i.imgur.com/9M1v1qK.mp4",
-"https://i.imgur.com/EgUy7v0.mp4",
-"https://i.imgur.com/IjDqg2G.mp4",
-"https://i.imgur.com/51NYqmO.mp4",
-"https://i.imgur.com/XjfJHh9.mp4",
-"https://i.imgur.com/XHrkPt4.mp4",
-"https://i.imgur.com/mqEYRdy.mp4",
-"https://i.imgur.com/NaVsFmQ.mp4",
-"https://i.imgur.com/31XSmVj.mp4",
-"https://i.imgur.com/PPamCPI.mp4",
-"https://i.imgur.com/i6Iy7iN.mp4",
- ];
- var callback = () => api.sendMessage({body:`╭──────•◈•───────╮\n\n🌻মানুষ হারাম ছাড়েনা অথচ সুখ শান্তি খুঁজে বেড়ায় আরাম \nমানুষ কেন বুঝতে চায় না\n সে যে খোদার গোলাম🥺। \n\nআল্লাহ আমাদের সবাইকে হারাম থেকে দূরে থাকার তৌফিক দান করুক 😭❤️‍🩹।\n\n𝗠𝗔𝗗𝗘 𝗕𝗬: Al Mamun khan (@hunterking42)\n╰──────•◈•───────╯`,attachment: fs.createReadStream(__dirname + "/cache/1.mp4")}, event.threadID, () => fs.unlinkSync(__dirname + "/cache/1.mp4"));
- return request(encodeURI(link[Math.floor(Math.random() * link.length)])).pipe(fs.createWriteStream(__dirname+"/cache/1.mp4")).on("close",() => callback());
- };
+const QUOTES = [
+  "🌻 মানুষ সুখ-শান্তি খুঁজে বেড়ায়, অথচ প্রকৃত শান্তি রয়েছে আল্লাহর স্মরণ ও ইবাদতে।\nআল্লাহ আমাদের সবাইকে নেক আমল করার তৌফিক দান করুন। আমিন।",
+  "🕌 নিশ্চয়ই কষ্টের সাথেই রয়েছে স্বস্তি। (সূরা ইনশিরাহ: ৬)",
+  "🤲 হে আল্লাহ, আমাদের অন্তরকে ঈমানের আলোয় আলোকিত করুন এবং সঠিক পথে পরিচালিত করুন।"
+];
+
+module.exports.run = async ({ api, event }) => {
+  const { threadID, messageID } = event;
+  const outDir = path.join(__dirname, "cache");
+  fs.mkdirSync(outDir, { recursive: true });
+  const quote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+
+  try {
+    const apiRes = await axios.get("https://shaonproject.vercel.app/video/status", { timeout: 8000 });
+    const mediaUrl = apiRes.data?.data || apiRes.data?.url;
+    if (mediaUrl && /^https?:\/\//i.test(mediaUrl)) {
+      const vidRes = await axios.get(mediaUrl, { responseType: "arraybuffer", timeout: 15000 });
+      const buf = Buffer.from(vidRes.data);
+      if (buf.length > 10000) {
+        const vidPath = path.join(outDir, `islamic_${Date.now()}.mp4`);
+        fs.writeFileSync(vidPath, buf);
+        return api.sendMessage(
+          {
+            body: `╭──────•◈•───────╮\n${quote}\n\n𝗠𝗔𝗗𝗘 𝗕𝗬: Al Mamun khan (@hunterking42)\n╰──────•◈•───────╯`,
+            attachment: fs.createReadStream(vidPath)
+          },
+          threadID,
+          () => { if (fs.existsSync(vidPath)) fs.unlinkSync(vidPath); },
+          messageID
+        );
+      }
+    }
+  } catch {
+    // Fall back to Canvas Islamic reminder card
+  }
+
+  const cardPath = path.join(outDir, `islamic_${Date.now()}.png`);
+  const card = await renderQuoteBoardCard({
+    title: "ISLAMIC REMINDER",
+    subtitle: "Al Mamun khan (@hunterking42)",
+    text: quote,
+    theme: "board"
+  });
+  fs.writeFileSync(cardPath, card);
+  return api.sendMessage(
+    { body: quote, attachment: fs.createReadStream(cardPath) },
+    threadID,
+    () => { if (fs.existsSync(cardPath)) fs.unlinkSync(cardPath); },
+    messageID
+  );
+};

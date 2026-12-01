@@ -17,6 +17,7 @@ const { startKeepAlive } = require("./utils/keepalive");
 const { getStore } = require("./utils/store");
 const { scanCommandInventory } = require("./utils/conflicts");
 const { askGemini, generateVoiceReply, formatGeminiError } = require("./utils/gemini");
+const { normalizeNetscapeCookies, testYoutubeDownload } = require("./utils/youtube");
 
 const store = getStore();
 store.initPostgres().catch(() => {});
@@ -259,6 +260,7 @@ app.get("/api/admin/overview", requireAdmin, function (req, res) {
         },
         persistenceMode: store.getPersistenceMode(),
         geminiConfigured: Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim()),
+        youtubeCookie: store.getYoutubeCookieMeta(),
         keepAlive: keepAliveHandle.getState(),
         counts: {
             commands: inv.commands.length,
@@ -372,6 +374,52 @@ app.post("/api/admin/cookie/apply", requireAdmin, async function (req, res) {
     } catch (err) {
         return res.status(400).json({ ok: false, error: err.message });
     }
+});
+
+app.post("/api/admin/youtube-cookie/test", requireAdmin, async function (req, res) {
+    const { rawCookie, testUrl } = req.body || {};
+    const url = typeof testUrl === "string" && testUrl.trim() ? testUrl.trim() : "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+    try {
+        const parsedUrl = new URL(url);
+        if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+            return res.status(400).json({ ok: false, error: "Only http/https YouTube URLs are supported." });
+        }
+        const host = parsedUrl.hostname.toLowerCase();
+        if (!host.endsWith("youtube.com") && host !== "youtu.be") {
+            return res.status(400).json({ ok: false, error: "Test URL must be a youtube.com or youtu.be link." });
+        }
+    } catch {
+        return res.status(400).json({ ok: false, error: "Invalid YouTube test URL." });
+    }
+    try {
+        const result = await testYoutubeDownload({ url, rawCookie: typeof rawCookie === "string" ? rawCookie : null });
+        return res.json(result);
+    } catch (err) {
+        return res.status(400).json({ ok: false, error: err.message });
+    }
+});
+
+app.post("/api/admin/youtube-cookie/apply", requireAdmin, function (req, res) {
+    const { rawCookie } = req.body || {};
+    if (!rawCookie || typeof rawCookie !== "string") {
+        return res.status(400).json({ ok: false, error: "Provide Netscape cookies.txt or browser JSON cookie array." });
+    }
+    try {
+        const norm = normalizeNetscapeCookies(rawCookie);
+        const meta = store.setYoutubeCookies(norm.netscapeText, norm.count, "web-console");
+        return res.json({
+            ok: true,
+            youtubeCookie: meta,
+            message: `Saved ${meta.count} YouTube cookie entries securely on server.`
+        });
+    } catch (err) {
+        return res.status(400).json({ ok: false, error: err.message });
+    }
+});
+
+app.delete("/api/admin/youtube-cookie", requireAdmin, function (req, res) {
+    const meta = store.clearYoutubeCookies();
+    return res.json({ ok: true, youtubeCookie: meta, message: "Cleared stored dashboard YouTube cookies." });
 });
 
 app.get("/api/admin/commands", requireAdmin, function (req, res) {

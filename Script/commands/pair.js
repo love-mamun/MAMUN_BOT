@@ -1,99 +1,71 @@
+const fs = require("fs-extra");
+const path = require("path");
+const { renderPairTemplateCard } = require("../../utils/canvasTemplates");
+
 module.exports.config = {
- name: "pair",
- version: "1.0.1",
- hasPermssion: 0,
- credits: "Al Mamun khan",
- description: "Pair two users with a fun compatibility score",
- commandCategory: "Picture",
- cooldowns: 5,
- dependencies: {
- "axios": "",
- "fs-extra": "",
- "jimp": ""
- }
+  name: "pair",
+  version: "1.1.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Pair two users with a fun compatibility score",
+  commandCategory: "Picture",
+  usages: "[@mention]",
+  cooldowns: 5
 };
 
-module.exports.onLoad = async () => {
- const { resolve } = global.nodemodule["path"];
- const { existsSync, mkdirSync } = global.nodemodule["fs-extra"];
- const { downloadFile } = global.utils;
- const dirMaterial = __dirname + `/cache/canvas/`;
- const path = resolve(__dirname, 'cache/canvas', 'pairing.png');
- if (!existsSync(dirMaterial + "canvas")) mkdirSync(dirMaterial, { recursive: true });
- if (!existsSync(path)) await downloadFile("https://i.postimg.cc/X7R3CLmb/267378493-3075346446127866-4722502659615516429-n.png", path);
-};
+module.exports.run = async function ({ api, event, Users }) {
+  const { threadID, messageID, senderID, mentions } = event;
 
-async function makeImage({ one, two }) {
- const fs = global.nodemodule["fs-extra"];
- const path = global.nodemodule["path"];
- const axios = global.nodemodule["axios"];
- const jimp = global.nodemodule["jimp"];
- const __root = path.resolve(__dirname, "cache", "canvas");
+  try {
+    const rates = ["21%", "67%", "19%", "37%", "17%", "96%", "52%", "62%", "76%", "83%", "100%", "99%", "48%", "88%"];
+    const matchRate = rates[Math.floor(Math.random() * rates.length)];
 
- let pairing_img = await jimp.read(__root + "/pairing.png");
- let pathImg = __root + `/pairing_${one}_${two}.png`;
- let avatarOne = __root + `/avt_${one}.png`;
- let avatarTwo = __root + `/avt_${two}.png`;
+    const senderName = (await Users.getNameUser(senderID)) || "User 1";
+    let partnerID = Object.keys(mentions || {})[0];
+    if (!partnerID) {
+      const threadInfo = await api.getThreadInfo(threadID);
+      const participants = (threadInfo?.participantIDs || []).filter((id) => id !== senderID);
+      if (!participants.length) {
+        return api.sendMessage("গ্রুপে পেয়ার করার মতো অন্য সদস্য পাওয়া যায়নি।", threadID, messageID);
+      }
+      partnerID = participants[Math.floor(Math.random() * participants.length)];
+    }
+    const partnerName = (await Users.getNameUser(partnerID)) || "User 2";
 
- let getAvatarOne = (await axios.get(`https://graph.facebook.com/${one}/picture?width=512&height=512&access_token=6628568379%7Cc1e620fa708a1d5696fb991c1bde5662`, { responseType: 'arraybuffer' })).data;
- fs.writeFileSync(avatarOne, Buffer.from(getAvatarOne, 'utf-8'));
+    const outDir = path.join(__dirname, "cache");
+    fs.mkdirSync(outDir, { recursive: true });
+    const outPath = path.join(outDir, `pair_${senderID}_${partnerID}_${Date.now()}.png`);
 
- let getAvatarTwo = (await axios.get(`https://graph.facebook.com/${two}/picture?width=512&height=512&access_token=6628568379%7Cc1e620fa708a1d5696fb991c1bde5662`, { responseType: 'arraybuffer' })).data;
- fs.writeFileSync(avatarTwo, Buffer.from(getAvatarTwo, 'utf-8'));
+    const buf = await renderPairTemplateCard({
+      cacheFile: path.join(outDir, "canvas", "pairing.png"),
+      templateUrl: "https://i.postimg.cc/X7R3CLmb/267378493-3075346446127866-4722502659615516429-n.png",
+      pos1: { x: 980, y: 200, w: 150, h: 150 },
+      pos2: { x: 140, y: 200, w: 150, h: 150 },
+      uid1: senderID,
+      uid2: partnerID,
+      name1: senderName,
+      name2: partnerName,
+      title: `PAIR MATCH · ${matchRate}`,
+      subtitle: `${senderName} + ${partnerName}`,
+      accent: "#ec4899",
+      badge: "💘"
+    });
+    fs.writeFileSync(outPath, buf);
 
- let circleOne = await jimp.read(await circle(avatarOne));
- let circleTwo = await jimp.read(await circle(avatarTwo));
- pairing_img.composite(circleOne.resize(150, 150), 980, 200).composite(circleTwo.resize(150, 150), 140, 200);
-
- let raw = await pairing_img.getBufferAsync("image/png");
-
- fs.writeFileSync(pathImg, raw);
- fs.unlinkSync(avatarOne);
- fs.unlinkSync(avatarTwo);
-
- return pathImg;
-}
-
-async function circle(image) {
- const jimp = require("jimp");
- image = await jimp.read(image);
- image.circle();
- return await image.getBufferAsync("image/png");
-}
-
-module.exports.run = async function ({ api, event }) {
- const axios = require("axios");
- const fs = require("fs-extra");
- const { threadID, messageID, senderID } = event;
-
- // Match percentage
- const percentages = ['21%', '67%', '19%', '37%', '17%', '96%', '52%', '62%', '76%', '83%', '100%', '99%', '0%', '48%'];
- const matchRate = percentages[Math.floor(Math.random() * percentages.length)];
-
- // Sender info
- let senderInfo = await api.getUserInfo(senderID);
- let senderName = senderInfo[senderID].name;
-
- // Random partner
- let threadInfo = await api.getThreadInfo(threadID);
- let participants = threadInfo.participantIDs.filter(id => id !== senderID);
- let partnerID = participants[Math.floor(Math.random() * participants.length)];
- let partnerInfo = await api.getUserInfo(partnerID);
- let partnerName = partnerInfo[partnerID].name;
-
- // Mentions
- let mentions = [
- { id: senderID, tag: senderName },
- { id: partnerID, tag: partnerName }
- ];
-
- // Generate and send image
- let one = senderID, two = partnerID;
- return makeImage({ one, two }).then(path => {
- api.sendMessage({
- body: `🥰 Successful Pairing!\n💌 Wishing you two a lifetime of unexpected happiness – even with a ${matchRate} match!\n💕 Compatibility Score: ${matchRate}\nUnlikely but Unstoppable: [${senderName} + ${partnerName}]👨‍❤️‍👨`,
- mentions,
- attachment: fs.createReadStream(path)
- }, threadID, () => fs.unlinkSync(path), messageID);
- });
+    return api.sendMessage(
+      {
+        body: `🥰 চমৎকার জুটি / Successful Pairing!\n💕 Compatibility Score: ${matchRate}\n[${senderName} ❤️ ${partnerName}]`,
+        mentions: [
+          { id: senderID, tag: senderName },
+          { id: partnerID, tag: partnerName }
+        ],
+        attachment: fs.createReadStream(outPath)
+      },
+      threadID,
+      () => { if (fs.existsSync(outPath)) fs.unlinkSync(outPath); },
+      messageID
+    );
+  } catch (err) {
+    return api.sendMessage("পেয়ারিং তৈরি করতে সমস্যা হয়েছে।", threadID, messageID);
+  }
 };

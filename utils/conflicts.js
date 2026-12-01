@@ -2,7 +2,7 @@ const fs = require("fs");
 const path = require("path");
 
 const KNOWN_PASSIVE_TRIGGERS = {
-  bot: ["bot", "mamun", "al mamun", "@hunterking42", "আসসালামু আলাইকুম", "assalamualaikum", "help", "hi", "i love you", "love you", "miss you", "tnx", "thanks"],
+  bot: ["bot", "obot", "বট", "mamun", "al mamun", "@hunterking42", "help", "tnx", "thanks"],
   salam: ["আসসালামু আলাইকুম", "assalamualaikum", "assalamu alaikum", "salam"],
   cbto: ["mamun", "al mamun", "@hunterking42", "admin"],
   hi: ["hi", "hello", "hlw", "hey"],
@@ -43,10 +43,13 @@ function scanCommandInventory(commandsDir = path.join(process.cwd(), "Script", "
       continue;
     }
 
-    const nameMatch = src.match(/\bname\s*:\s*["'`]([^"'`]+)["'`]/);
-    const catMatch = src.match(/\bcommandCategory\s*:\s*["'`]([^"'`]+)["'`]/);
-    const descMatch = src.match(/\bdescription\s*:\s*["'`]([^"'`\n]{1,120})["'`]/);
-    const permMatch = src.match(/\bhasPermssion\s*:\s*(\d+)/);
+    const cfgIdx = src.search(/module\.exports\.config\s*=|exports\.config\s*=/);
+    const cfgSlice = cfgIdx >= 0 ? src.slice(cfgIdx, cfgIdx + 1200) : src;
+
+    const nameMatch = cfgSlice.match(/['"]?\bname['"]?\s*:\s*["'`]([^"'`]+)["'`]/);
+    const catMatch = cfgSlice.match(/['"]?\bcommandCategory['"]?\s*:\s*["'`]([^"'`]+)["'`]/);
+    const descMatch = cfgSlice.match(/['"]?\bdescription['"]?\s*:\s*["'`]([^"'`\n]{1,120})["'`]/);
+    const permMatch = cfgSlice.match(/['"]?\bhasPermssion['"]?\s*:\s*(\d+|0x[0-9a-f]+)/i);
 
     const baseName = file.replace(/\.js$/, "");
     const cmdName = (nameMatch ? nameMatch[1] : baseName).trim();

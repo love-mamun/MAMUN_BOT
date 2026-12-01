@@ -13,20 +13,28 @@ module.exports.languages = {
   "en": {}
 };
 
-const appState = require("../../appstate.json");
-const cookie = appState.map(item => item = item.key + "=" + item.value).join(";");
-const headers = {
-  "Host": "mbasic.facebook.com",
-  "user-agent": "Mozilla/5.0 (Linux; Android 11; M2101K7BG Build/RP1A.200720.011;) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/97.0.4692.98 Mobile Safari/537.36",
-  "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9",
-  "sec-fetch-site": "same-origin","sec-fetch-mode": "navigate",
-  "sec-fetch-user": "?1",
-  "sec-fetch-dest": "document",
-  "referer": "https://mbasic.facebook.com/?refsrc=deprecated&_rdr",
-  "accept-encoding": "gzip, deflate",
-  "accept-language": "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7",
-  "Cookie": cookie
-};
+function getAppStateHeaders() {
+  let appState = [];
+  try {
+    const fs = require("fs");
+    const path = require("path");
+    const p = path.resolve(__dirname, "../../appstate.json");
+    if (fs.existsSync(p)) {
+      const parsed = JSON.parse(fs.readFileSync(p, "utf8"));
+      if (Array.isArray(parsed)) appState = parsed;
+    }
+  } catch {}
+  const cookie = appState.map((item) => `${item.key}=${item.value}`).join(";");
+  return {
+    Host: "mbasic.facebook.com",
+    "user-agent": "Mozilla/5.0 (Linux; Android 11; M2101K7BG Build/RP1A.200720.011;) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/97.0.4692.98 Mobile Safari/537.36",
+    accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
+    referer: "https://mbasic.facebook.com/?refsrc=deprecated&_rdr",
+    "accept-language": "en-US,en;q=0.9",
+    Cookie: cookie
+  };
+}
+const headers = getAppStateHeaders();
 
 module.exports.handleReply = async function({ api, event, handleReply }) {
   const botID = api.getCurrentUserID();

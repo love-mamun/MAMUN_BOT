@@ -1,185 +1,240 @@
-const axios = require('axios');
+const axios = require("axios");
+const { generateReply } = require("../../utils/gemini");
+
+const NSFW_BLOCK = /\b(porn|xxx|hentai|nsfw|nude|sex|sexy|fuck|bitch|slut|whore|dick|cock|pussy|boobs|vagina|penis|চোদ|মাগী|খানকি|রেন্ডি|বেশ্যা)\b/i;
+
+let cachedBaseUrl = null;
+let cachedAt = 0;
 
 const baseApiUrl = async () => {
- const base = await axios.get(`https://raw.githubusercontent.com/Mostakim0978/D1PT0/refs/heads/main/baseApiUrl.json`);
- return base.data.api;
+  if (cachedBaseUrl && Date.now() - cachedAt < 10 * 60 * 1000) return cachedBaseUrl;
+  const base = await axios.get(
+    "https://raw.githubusercontent.com/Mostakim0978/D1PT0/refs/heads/main/baseApiUrl.json",
+    { timeout: 6000 }
+  );
+  cachedBaseUrl = base.data?.api || null;
+  cachedAt = Date.now();
+  return cachedBaseUrl;
 };
 
+async function fallbackChatReply(text) {
+  try {
+    const ai = await generateReply({
+      prompt: `Reply warmly and briefly in natural Bangla/Banglish like a friendly Messenger companion. User said: "${text}"`,
+      maxTokens: 120
+    });
+    if (ai) return ai;
+  } catch {}
+  return "আমি এখানেই আছি! বলো কী সাহায্য করতে পারি? 😊";
+}
+
 module.exports.config = {
- name: "baby",
- version: "6.9.9",
- credits: "Al Mamun khan",
- cooldowns: 0,
- hasPermssion: 0,
- description: "better than all sim simi",
- commandCategory: "chat",
- category: "chat",
- usePrefix: true,
- prefix: true,
- usages: `[anyMessage] OR\nteach [YourMessage] - [Reply1], [Reply2], [Reply3]... OR\nteach [react] [YourMessage] - [react1], [react2], [react3]... OR\nremove [YourMessage] OR\nrm [YourMessage] - [indexNumber] OR\nmsg [YourMessage] OR\nlist OR\nall OR\nedit [YourMessage] - [NewMessage]`,
+  name: "baby",
+  version: "7.0.0",
+  credits: "Al Mamun khan",
+  cooldowns: 1,
+  hasPermssion: 0,
+  description: "Friendly bilingual interactive chatbot",
+  commandCategory: "chat",
+  category: "chat",
+  usePrefix: true,
+  prefix: true,
+  usages: "[message] | teach [msg] - [reply1, reply2] | remove [msg] | list | edit [msg] - [newReply]"
 };
 
 module.exports.run = async function ({ api, event, args, Users }) {
- try {
- const link = `${await baseApiUrl()}/baby`;
- const dipto = args.join(" ").toLowerCase();
- const uid = event.senderID;
+  const { threadID, messageID, senderID } = event;
+  const raw = args.join(" ").trim();
+  const dipto = raw.toLowerCase();
 
- if (!args[0]) {
- const ran = ["Bolo baby", "hum", "type help baby", "type !baby hi"];
- const r = ran[Math.floor(Math.random() * ran.length)];
- return api.sendMessage(r, event.threadID, event.messageID);
- }
+  if (NSFW_BLOCK.test(raw)) {
+    return api.sendMessage("⚠️ 18+ or abusive content is not allowed.", threadID, messageID);
+  }
 
- if (args[0] === 'remove') {
- const fina = dipto.replace("remove ", "");
- const respons = await axios.get(`${link}?remove=${fina}&senderID=${uid}`);
- return api.sendMessage(respons.data.message, event.threadID, event.messageID);
- }
+  if (!args[0]) {
+    const ran = ["Bolo bondhu! 😊", "Humm, sunsi — bolo!", "Type: baby hi"];
+    return api.sendMessage(ran[Math.floor(Math.random() * ran.length)], threadID, messageID);
+  }
 
- if (args[0] === 'rm' && dipto.includes('-')) {
- const [fi, f] = dipto.replace("rm ", "").split(' - ');
- const respons = await axios.get(`${link}?remove=${fi}&index=${f}`);
- return api.sendMessage(respons.data.message, event.threadID, event.messageID);
- }
+  try {
+    const apiBase = await baseApiUrl();
+    if (!apiBase) throw new Error("Baby API unavailable");
+    const link = `${apiBase}/baby`;
 
- if (args[0] === 'list') {
- if (args[1] === 'all') {
- const res = await axios.get(`${link}?list=all`);
- const data = res.data.teacher.teacherList;
- const teachers = await Promise.all(data.map(async (item) => {
- const number = Object.keys(item)[0];
- const value = item[number];
- const name = await Users.getName(number) || "unknown";
- return { name, value };
- }));
- teachers.sort((a, b) => b.value - a.value);
- const output = teachers.map((teacher, index) => `${index + 1}/ ${teacher.name}: ${teacher.value}`).join('\n');
- return api.sendMessage(`Total Teach = ${res.data.length}\n\n👑 | List of Teachers of baby\n${output}`, event.threadID, event.messageID);
- } else {
- const respo = await axios.get(`${link}?list=all`);
- return api.sendMessage(`Total Teach = ${respo.data.length}`, event.threadID, event.messageID);
- }
- }
+    if (args[0] === "remove") {
+      const fina = dipto.replace(/^remove\s+/, "");
+      const respons = await axios.get(`${link}?remove=${encodeURIComponent(fina)}&senderID=${senderID}`, { timeout: 8000 });
+      return api.sendMessage(respons.data?.message || "Removed.", threadID, messageID);
+    }
 
- if (args[0] === 'msg' || args[0] === 'message') {
- const fuk = dipto.replace("msg ", "");
- const respo = await axios.get(`${link}?list=${fuk}`);
- return api.sendMessage(`Message ${fuk} = ${respo.data.data}`, event.threadID, event.messageID);
- }
+    if (args[0] === "rm" && dipto.includes("-")) {
+      const [fi, f] = dipto.replace(/^rm\s+/, "").split(" - ");
+      const respons = await axios.get(`${link}?remove=${encodeURIComponent(fi || "")}&index=${encodeURIComponent(f || "")}`, { timeout: 8000 });
+      return api.sendMessage(respons.data?.message || "Removed.", threadID, messageID);
+    }
 
- if (args[0] === 'edit') {
- const command = dipto.split(' - ')[1];
- if (command.length < 2) {
- return api.sendMessage('❌ | Invalid format! Use edit [YourMessage] - [NewReply]', event.threadID, event.messageID);
- }
- const res = await axios.get(`${link}?edit=${args[1]}&replace=${command}`);
- return api.sendMessage(`changed ${res.data.message}`, event.threadID, event.messageID);
- }
+    if (args[0] === "list") {
+      const res = await axios.get(`${link}?list=all`, { timeout: 8000 });
+      if (args[1] === "all" && Array.isArray(res.data?.teacher?.teacherList)) {
+        const teachers = await Promise.all(
+          res.data.teacher.teacherList.slice(0, 25).map(async (item) => {
+            const number = Object.keys(item)[0];
+            const value = item[number];
+            const name = (await Users.getName(number).catch(() => "Unknown")) || "Unknown";
+            return { name, value };
+          })
+        );
+        teachers.sort((a, b) => b.value - a.value);
+        const output = teachers.map((t, idx) => `${idx + 1}. ${t.name}: ${t.value}`).join("\n");
+        return api.sendMessage(`Total Teach = ${res.data.length || teachers.length}\n\n👑 Top Teachers:\n${output}`, threadID, messageID);
+      }
+      return api.sendMessage(`Total Teach = ${res.data?.length || 0}`, threadID, messageID);
+    }
 
- if (args[0] === 'teach' && args[1] !== 'amar' && args[1] !== 'react') {
- const [comd, command] = dipto.split(' - ');
- const final = comd.replace("teach ", "");
- if (command.length < 2) {
- return api.sendMessage('❌ | Invalid format! Use [YourMessage] - [Reply1], [Reply2], [Reply3]... OR remove [YourMessage] OR list OR edit [YourMessage] - [NewReply]', event.threadID, event.messageID);
- }
- const re = await axios.get(`${link}?teach=${final}&reply=${command}&senderID=${uid}`);
- const name = await Users.getName(re.data.teacher) || "";
- return api.sendMessage(`✅ Replies added ${re.data.message}\nTeacher: ${name || "unknown"}\nTeachs: ${re.data.teachs}`, event.threadID, event.messageID);
- }
+    if (args[0] === "msg" || args[0] === "message") {
+      const target = dipto.replace(/^(msg|message)\s+/, "");
+      const respo = await axios.get(`${link}?list=${encodeURIComponent(target)}`, { timeout: 8000 });
+      return api.sendMessage(`Message ${target} = ${respo.data?.data || "Not found"}`, threadID, messageID);
+    }
 
- if (args[0] === 'teach' && args[1] === 'amar') {
- const [comd, command] = dipto.split(' - ');
- const final = comd.replace("teach ", "");
- if (command.length < 2) {
- return api.sendMessage('❌ | Invalid format! Use [YourMessage] - [Reply1], [Reply2], [Reply3]... OR remove [YourMessage] OR list OR edit [YourMessage] - [NewReply]', event.threadID, event.messageID);
- }
- const re = await axios.get(`${link}?teach=${final}&senderID=${uid}&reply=${command}&key=intro`);
- return api.sendMessage(`✅ Replies added ${re.data.message}`, event.threadID, event.messageID);
- }
+    if (args[0] === "edit") {
+      const parts = dipto.replace(/^edit\s+/, "").split(" - ");
+      const targetMsg = (parts[0] || "").trim();
+      const replacement = (parts[1] || "").trim();
+      if (!targetMsg || replacement.length < 2) {
+        return api.sendMessage("❌ Invalid format! Use: baby edit [Message] - [NewReply]", threadID, messageID);
+      }
+      const res = await axios.get(`${link}?edit=${encodeURIComponent(targetMsg)}&replace=${encodeURIComponent(replacement)}`, { timeout: 8000 });
+      return api.sendMessage(`Updated: ${res.data?.message || "Done"}`, threadID, messageID);
+    }
 
- if (args[0] === 'teach' && args[1] === 'react') {
- const [comd, command] = dipto.split(' - ');
- const final = comd.replace("teach react ", "");
- if (command.length < 2) {
- return api.sendMessage('❌ | Invalid format! Use [teach] [YourMessage] - [Reply1], [Reply2], [Reply3]... OR [teach] [react] [YourMessage] - [react1], [react2], [react3]... OR remove [YourMessage] OR list OR edit [YourMessage] - [NewReply]', event.threadID, event.messageID);
- }
- const re = await axios.get(`${link}?teach=${final}&react=${command}`);
- return api.sendMessage(`✅ Replies added ${re.data.message}`, event.threadID, event.messageID);
- }
+    if (args[0] === "teach") {
+      const parts = dipto.split(" - ");
+      const command = (parts[1] || "").trim();
+      if (command.length < 2) {
+        return api.sendMessage("❌ Invalid format! Use: baby teach [Message] - [Reply1, Reply2]", threadID, messageID);
+      }
+      if (args[1] === "react") {
+        const final = (parts[0] || "").replace(/^teach\s+react\s+/, "").trim();
+        const re = await axios.get(`${link}?teach=${encodeURIComponent(final)}&react=${encodeURIComponent(command)}`, { timeout: 8000 });
+        return api.sendMessage(`✅ Reactions added: ${re.data?.message || "OK"}`, threadID, messageID);
+      }
+      const final = (parts[0] || "").replace(/^teach\s+/, "").trim();
+      const keyParam = args[1] === "amar" ? "&key=intro" : "";
+      const re = await axios.get(`${link}?teach=${encodeURIComponent(final)}&reply=${encodeURIComponent(command)}&senderID=${senderID}${keyParam}`, { timeout: 8000 });
+      const teacherId = re.data?.teacher;
+      const name = teacherId ? (await Users.getName(teacherId).catch(() => "Unknown")) : "Unknown";
+      return api.sendMessage(`✅ Replies added: ${re.data?.message || "OK"}\nTeacher: ${name}`, threadID, messageID);
+    }
 
- if (['amar name ki', 'amr nam ki', 'amar nam ki', 'amr name ki'].some(phrase => dipto.includes(phrase))) {
- const response = await axios.get(`${link}?text=amar name ki&senderID=${uid}&key=intro`);
- return api.sendMessage(response.data.reply, event.threadID, event.messageID);
- }
-
- const a = (await axios.get(`${link}?text=${dipto}&senderID=${uid}&font=1`)).data.reply;
- return api.sendMessage(a, event.threadID,
- (error, info) => {
- global.client.handleReply.push({
- name: this.config.name,
- type: "reply",
- messageID: info.messageID,
- author: event.senderID,
- lnk: a,
- apiUrl: link
- });
- }, event.messageID);
-
- } catch (e) {
- console.error('Error in command execution:', e);
- return api.sendMessage(`Error: ${e.message}`, event.threadID, event.messageID);
- }
+    const replyData = (await axios.get(`${link}?text=${encodeURIComponent(dipto)}&senderID=${senderID}&font=1`, { timeout: 8000 })).data;
+    const replyText = replyData?.reply || (await fallbackChatReply(raw));
+    return api.sendMessage(
+      replyText,
+      threadID,
+      (error, info) => {
+        if (!error && info) {
+          global.client.handleReply.push({
+            name: this.config.name,
+            type: "reply",
+            messageID: info.messageID,
+            author: senderID
+          });
+        }
+      },
+      messageID
+    );
+  } catch {
+    const replyText = await fallbackChatReply(raw);
+    return api.sendMessage(replyText, threadID, messageID);
+  }
 };
 
-module.exports.handleReply = async function ({ api, event, handleReply }) {
-try{
- if (event.type == "message_reply") {
- const reply = event.body.toLowerCase();
- if (isNaN(reply)) {
- const b = (await axios.get(`${await baseApiUrl()}/baby?text=${encodeURIComponent(reply)}&senderID=${event.senderID}&font=1`)).data.reply;
- await api.sendMessage(b, event.threadID, (error, info) => {
- global.client.handleReply.push({
- name: this.config.name,
- type: "reply",
- messageID: info.messageID,
- author: event.senderID,
- lnk: b
- });
- }, event.messageID,
- )}}
-}catch(err){
- return api.sendMessage(`Error: ${err.message}`, event.threadID, event.messageID);
-}};
+module.exports.handleReply = async function ({ api, event }) {
+  try {
+    if (event.type !== "message_reply" || !event.body) return;
+    const reply = event.body.trim();
+    if (!reply || !isNaN(reply)) return;
+    if (NSFW_BLOCK.test(reply)) return;
 
- 
+    let replyText;
+    try {
+      const apiBase = await baseApiUrl();
+      if (apiBase) {
+        const res = await axios.get(`${apiBase}/baby?text=${encodeURIComponent(reply.toLowerCase())}&senderID=${event.senderID}&font=1`, { timeout: 8000 });
+        replyText = res.data?.reply;
+      }
+    } catch {}
+    if (!replyText) replyText = await fallbackChatReply(reply);
+
+    return api.sendMessage(
+      replyText,
+      event.threadID,
+      (error, info) => {
+        if (!error && info) {
+          global.client.handleReply.push({
+            name: this.config.name,
+            type: "reply",
+            messageID: info.messageID,
+            author: event.senderID
+          });
+        }
+      },
+      event.messageID
+    );
+  } catch {}
+};
+
 module.exports.handleEvent = async function ({ api, event }) {
-try{
- const body = event.body ? event.body.toLowerCase() : ""
- if(body.startsWith("baby") || body.startsWith("bby") || body.startsWith("/bot")){
- const arr = body.replace(/^\S+\s*/, "")
- if(!arr) {
- await api.sendMessage("hum xan bolo ami asi ", event.threadID, (error, info) => {
- global.client.handleReply.push({
- name: this.config.name,
- type: "reply",
- messageID: info.messageID,
- author: event.senderID
- });
- }, event.messageID,
- )
- }
- const a = (await axios.get(`${await baseApiUrl()}/baby?text=${encodeURIComponent(arr)}&senderID=${event.senderID}&font=1`)).data.reply; 
- await api.sendMessage(a, event.threadID, (error, info) => {
- global.client.handleReply.push({
- name: this.config.name,
- type: "reply",
- messageID: info.messageID,
- author: event.senderID,
- lnk: a
- });
- }, event.messageID,
- )}
-}catch(err){
- return api.sendMessage(`Error: ${err.message}`, event.threadID, event.messageID);
-}};
+  try {
+    const body = event.body ? event.body.trim() : "";
+    const lower = body.toLowerCase();
+    if (!(lower.startsWith("baby") || lower.startsWith("bby"))) return;
+    if (NSFW_BLOCK.test(lower)) return;
+
+    const arr = body.replace(/^\S+\s*/, "").trim();
+    if (!arr) {
+      return api.sendMessage(
+        "হুম বলো বন্ধু, আমি শুনছি 😊",
+        event.threadID,
+        (error, info) => {
+          if (!error && info) {
+            global.client.handleReply.push({
+              name: this.config.name,
+              type: "reply",
+              messageID: info.messageID,
+              author: event.senderID
+            });
+          }
+        },
+        event.messageID
+      );
+    }
+
+    let replyText;
+    try {
+      const apiBase = await baseApiUrl();
+      if (apiBase) {
+        const res = await axios.get(`${apiBase}/baby?text=${encodeURIComponent(arr.toLowerCase())}&senderID=${event.senderID}&font=1`, { timeout: 8000 });
+        replyText = res.data?.reply;
+      }
+    } catch {}
+    if (!replyText) replyText = await fallbackChatReply(arr);
+
+    return api.sendMessage(
+      replyText,
+      event.threadID,
+      (error, info) => {
+        if (!error && info) {
+          global.client.handleReply.push({
+            name: this.config.name,
+            type: "reply",
+            messageID: info.messageID,
+            author: event.senderID
+          });
+        }
+      },
+      event.messageID
+    );
+  } catch {}
+};

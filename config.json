@@ -8,15 +8,7 @@
     "allowInbox": true,
     "autoClean": true,
     "commandDisabled": [
-        "sim.js",
-        "Create-ai.js",
-        "diya.js",
-        "groupadmin.js",
-        "islamic.js",
-        "meno.js",
-        "quote(1).js",
-        "screenshot(1).js",
-        "sendnoti(1).js"
+        "sim.js"
     ],
     "eventDisabled": [
         "join.js"

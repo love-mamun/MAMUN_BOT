@@ -1,74 +1,56 @@
+const fs = require("fs-extra");
+const path = require("path");
+const { createCanvas } = require("canvas");
+const { loadImageSafe, wrapCanvasText, renderQuoteBoardCard } = require("../../utils/canvasTemplates");
+
 module.exports.config = {
-	name: "tiki",
-	version: "1.0.1",
-	hasPermssion: 0,
-	credits: "Al Mamun khan",
-	description: "Write words on the board \_(ツ)_/¯",
-	commandCategory: "Tools",
-	usages: "tiki [text]",
-	cooldowns: 10,
-	dependencies: {
-		"canvas":"",
-		 "axios":"",
-		 "fs-extra":""
-	}
+  name: "tiki",
+  version: "1.1.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Write words on a presentation board",
+  commandCategory: "Tools",
+  usages: "tiki [text]",
+  cooldowns: 5
 };
 
-module.exports.wrapText = (ctx, text, maxWidth) => {
-	return new Promise(resolve => {
-		if (ctx.measureText(text).width < maxWidth) return resolve([text]);
-		if (ctx.measureText('W').width > maxWidth) return resolve(null);
-		const words = text.split(' ');
-		const lines = [];
-		let line = '';
-		while (words.length > 0) {
-			let split = false;
-			while (ctx.measureText(words[0]).width >= maxWidth) {
-				const temp = words[0];
-				words[0] = temp.slice(0, -1);
-				if (split) words[1] = `${temp.slice(-1)}${words[1]}`;
-				else {
-					split = true;
-					words.splice(1, 0, temp.slice(-1));
-				}
-			}
-			if (ctx.measureText(`${line}${words[0]}`).width < maxWidth) line += `${words.shift()} `;
-			else {
-				lines.push(line.trim());
-				line = '';
-			}
-			if (words.length === 0) lines.push(line.trim());
-		}
-		return resolve(lines);
-	});
-} 
+module.exports.run = async function ({ api, event, args }) {
+  const { threadID, messageID } = event;
+  const text = args.join(" ").trim();
+  if (!text) return api.sendMessage("Enter content to display on the board.", threadID, messageID);
 
-module.exports.run = async function({ api, event, args }) {
-	let { senderID, threadID, messageID } = event;
-	const { loadImage, createCanvas } = require("canvas");
-	const fs = global.nodemodule["fs-extra"];
-	const axios = global.nodemodule["axios"];
-	let pathImg = __dirname + '/cache/tiki.png';
-	var text = args.join(" ");
-	if (!text) return api.sendMessage("Enter content", threadID, messageID);
-	let getPorn = (await axios.get(`https://imgur.com/nqUIi2S.png`, { responseType: 'arraybuffer' })).data;
-	fs.writeFileSync(pathImg, Buffer.from(getPorn, 'utf-8'));
-	let baseImage = await loadImage(pathImg);
-	let canvas = createCanvas(baseImage.width, baseImage.height);
-	let ctx = canvas.getContext("2d");
-	ctx.drawImage(baseImage, 0, 0, canvas.width, canvas.height);
-	ctx.font = "200 50px Gabriele";
-	ctx.fillStyle = "#FFCC33";
-	ctx.textAlign = "start";
-	let fontSize = 45;
-	while (ctx.measureText(text).width > 2600) {
-		fontSize--;
-		ctx.font = `400 ${fontSize}px Gabriele, sans-serif`;
-	}
-	const lines = await this.wrapText(ctx, text, 900);
-	ctx.fillText(lines.join('\n'), 625,430);//comment
-	ctx.beginPath();
-	const imageBuffer = canvas.toBuffer();
-	fs.writeFileSync(pathImg, imageBuffer);
-return api.sendMessage({ attachment: fs.createReadStream(pathImg) }, threadID, () => fs.unlinkSync(pathImg), messageID);        
-}
+  const cacheDir = path.join(__dirname, "cache");
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const outPath = path.join(cacheDir, `tiki_${Date.now()}.png`);
+
+  try {
+    const baseImage = await loadImageSafe("https://imgur.com/nqUIi2S.png");
+    let buf;
+    if (baseImage) {
+      const canvas = createCanvas(baseImage.width, baseImage.height);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(baseImage, 0, 0, canvas.width, canvas.height);
+      ctx.font = "bold 42px Sans";
+      ctx.fillStyle = "#FFCC33";
+      ctx.fillText(wrapCanvasText(ctx, text, 900).join("\n"), 625, 430);
+      buf = canvas.toBuffer("image/png");
+    } else {
+      buf = await renderQuoteBoardCard({
+        title: "Presentation Board",
+        subtitle: "Highlight Note",
+        text,
+        theme: "gold"
+      });
+    }
+
+    fs.writeFileSync(outPath, buf);
+    return api.sendMessage(
+      { attachment: fs.createReadStream(outPath) },
+      threadID,
+      () => { try { fs.unlinkSync(outPath); } catch {} },
+      messageID
+    );
+  } catch (err) {
+    return api.sendMessage(`Failed to generate card: ${err.message}`, threadID, messageID);
+  }
+};

@@ -13,15 +13,22 @@
     "daily": {}
   },
   "runtimeMeta": {
-    "startedAt": "2026-11-28T09:16:05.617Z",
+    "startedAt": "2026-11-29T14:44:33.298Z",
     "workerStatus": "initializing",
     "botUid": null,
     "commands": [],
     "passiveEvents": [],
     "conflicts": [],
     "lastCookieCheck": null,
-    "commandsCount": 335,
+    "commandsCount": 413,
     "passiveCount": 26,
-    "conflictsCount": 7
-  }
+    "conflictsCount": 4
+  },
+  "youtubeCookies": {
+    "rawNetscape": "",
+    "entryCount": 0,
+    "source": "none",
+    "updatedAt": null
+  },
+  "offlineProfiles": {}
 }

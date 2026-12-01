@@ -69,6 +69,14 @@
       passiveOff: "Passive Off",
       deleteBtn: "Delete",
       noData: "No records yet.",
+      allCategories: "All Categories",
+      ytPanelTitle: "YouTube Cookies & Direct Stream Tester",
+      ytPanelDesc: "Paste Netscape cookies.txt or browser JSON cookies to bypass YouTube cloud blocks without restarting.",
+      ytInputLabel: "YOUTUBE_COOKIES Payload (Netscape or JSON)",
+      ytTestUrlLabel: "Optional Test YouTube URL",
+      ytTestBtn: "Test Stream",
+      ytApplyBtn: "Save Cookies",
+      ytClearBtn: "Clear",
       statusMap: {
         running: "Online",
         waiting_cookie: "Waiting for Cookie",
@@ -151,6 +159,14 @@
       passiveOff: "প্যাসিভ বন্ধ",
       deleteBtn: "মুছুন",
       noData: "এখনো কোনো ডেটা নেই।",
+      allCategories: "সকল ক্যাটাগরি",
+      ytPanelTitle: "ইউটিউব কুকি ও ডিরেক্ট স্ট্রিম টেস্টার",
+      ytPanelDesc: "ক্লাউড ব্লক এড়িয়ে ডিরেক্ট ভিডিও/অডিও ডাউনলোডের জন্য Netscape cookies.txt বা JSON কুকি দিন।",
+      ytInputLabel: "YOUTUBE_COOKIES ডেটা (Netscape বা JSON)",
+      ytTestUrlLabel: "টেস্ট ইউটিউব লিংক (ঐচ্ছিক)",
+      ytTestBtn: "স্ট্রিম টেস্ট",
+      ytApplyBtn: "কুকি সেভ",
+      ytClearBtn: "মুছুন",
       statusMap: {
         running: "অনলাইন",
         waiting_cookie: "কুকির অপেক্ষায়",
@@ -177,6 +193,7 @@
     overview: null,
     commandsData: null,
     commandSearch: "",
+    commandCategoryFilter: "ALL",
     threads: [],
     selectedThreadId: "",
     schedules: [],
@@ -184,6 +201,7 @@
     aiResult: "",
     ttsAudioSrc: "",
     cookieFeedback: null,
+    ytFeedback: null,
     showAuthModal: false
   };
 
@@ -738,7 +756,85 @@
       ])
     ]);
 
-    return el("div", null, [kpis, el("div", { className: "two-col" }, [cookiePanel, configPanel]), leaderboardRow]);
+    const ytMeta = ov.youtubeCookie || { configured: false, source: "none", count: 0 };
+    const ytCookieInput = el("textarea", {
+      className: "textarea",
+      placeholder: "# Netscape HTTP Cookie File  OR  [{\"name\":\"SID\",\"value\":\"...\",\"domain\":\".youtube.com\"}]"
+    });
+    const ytTestUrlInput = el("input", {
+      className: "input mono",
+      placeholder: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    });
+    const handleTestYtCookie = async () => {
+      try {
+        const res = await api("/api/admin/youtube-cookie/test", {
+          method: "POST",
+          body: { rawCookie: ytCookieInput.value, testUrl: ytTestUrlInput.value }
+        });
+        state.ytFeedback = {
+          ok: Boolean(res.valid),
+          text: res.valid
+            ? `Stream Ready via ${res.engine} · "${res.title}" (${res.formatCount} formats${res.cookieCount ? ` · ${res.cookieCount} cookies` : ""})`
+            : `Blocked (${res.engine}): ${res.message || "Provide fresh YouTube cookies"}`
+        };
+        render();
+      } catch (err) {
+        state.ytFeedback = { ok: false, text: err.message };
+        render();
+      }
+    };
+    const handleApplyYtCookie = async () => {
+      try {
+        const res = await api("/api/admin/youtube-cookie/apply", {
+          method: "POST",
+          body: { rawCookie: ytCookieInput.value }
+        });
+        state.ytFeedback = { ok: true, text: res.message };
+        setNotice(res.message, "ok");
+        await loadAllAdminData();
+      } catch (err) {
+        state.ytFeedback = { ok: false, text: err.message };
+        render();
+      }
+    };
+    const handleClearYtCookie = async () => {
+      try {
+        const res = await api("/api/admin/youtube-cookie", { method: "DELETE" });
+        state.ytFeedback = { ok: true, text: res.message };
+        await loadAllAdminData();
+      } catch (err) {
+        state.ytFeedback = { ok: false, text: err.message };
+        render();
+      }
+    };
+
+    const ytPanel = el("section", { className: "panel" }, [
+      el("div", { className: "panel-head" }, [
+        el("h2", { className: "panel-title", textContent: t("ytPanelTitle") }),
+        el("span", {
+          className: `mono ${ytMeta.configured ? "status-ok" : "status-muted"}`,
+          textContent: ytMeta.configured ? `${ytMeta.source} · ${ytMeta.count} entries` : "Not Configured"
+        })
+      ]),
+      el("p", { className: "panel-desc", textContent: t("ytPanelDesc") }),
+      el("div", { className: "field" }, [el("label", { textContent: t("ytTestUrlLabel") }), ytTestUrlInput]),
+      el("div", { className: "field" }, [el("label", { textContent: t("ytInputLabel") }), ytCookieInput]),
+      el("div", { className: "row-actions" }, [
+        el("button", { type: "button", className: "btn", textContent: t("ytTestBtn"), onClick: handleTestYtCookie }),
+        el("button", { type: "button", className: "btn btn-primary", textContent: t("ytApplyBtn"), onClick: handleApplyYtCookie }),
+        ytMeta.configured && ytMeta.source !== "env"
+          ? el("button", { type: "button", className: "btn btn-danger", textContent: t("ytClearBtn"), onClick: handleClearYtCookie })
+          : null
+      ]),
+      state.ytFeedback
+        ? el("div", {
+            className: `output-box ${state.ytFeedback.ok ? "status-ok" : "status-danger"}`,
+            textContent: state.ytFeedback.text
+          })
+        : null
+    ]);
+
+    return el("div", null, [kpis, el("div", { className: "two-col" }, [cookiePanel, configPanel]), ytPanel, leaderboardRow]);
   }
 
   // ---- Tab 2: Commands & Passive Conflict Guard ----
@@ -747,13 +843,19 @@
     if (!data) return el("div", { className: "panel", textContent: "Loading..." });
 
     const q = state.commandSearch.trim().toLowerCase();
-    const list = (data.commands || []).filter(
-      (c) =>
-        !q ||
-        c.name.toLowerCase().includes(q) ||
-        c.file.toLowerCase().includes(q) ||
-        c.category.toLowerCase().includes(q)
-    );
+    const catFilter = state.commandCategoryFilter || "ALL";
+    const categories = Array.from(new Set((data.commands || []).map((c) => c.category || "General"))).sort();
+    const filterCmds = (term, cat) =>
+      (data.commands || []).filter((c) => {
+        const matchCat = cat === "ALL" || (c.category || "General") === cat;
+        const matchTerm =
+          !term ||
+          c.name.toLowerCase().includes(term) ||
+          c.file.toLowerCase().includes(term) ||
+          (c.category || "").toLowerCase().includes(term);
+        return matchCat && matchTerm;
+      });
+    const list = filterCmds(q, catFilter);
 
     const toggleCmd = async (cmd, patch) => {
       try {
@@ -837,33 +939,47 @@
     const tbody = el("tbody", null, list.map(renderCmdRow));
     const titleNode = el("h2", { className: "panel-title", textContent: `${t("commandsTableTitle")} (${list.length})` });
 
+    const redrawRows = () => {
+      const filtered = filterCmds(state.commandSearch.trim().toLowerCase(), state.commandCategoryFilter || "ALL");
+      titleNode.textContent = `${t("commandsTableTitle")} (${filtered.length})`;
+      tbody.textContent = "";
+      for (const cmd of filtered) {
+        tbody.appendChild(renderCmdRow(cmd));
+      }
+    };
+
+    const catSelect = el(
+      "select",
+      {
+        className: "select",
+        style: "width: auto; min-width: 185px;",
+        onChange: (e) => {
+          state.commandCategoryFilter = e.target.value;
+          redrawRows();
+        }
+      },
+      [
+        el("option", { value: "ALL", textContent: t("allCategories") }),
+        ...categories.map((cat) => el("option", { value: cat, textContent: cat }))
+      ]
+    );
+    catSelect.value = state.commandCategoryFilter || "ALL";
+
     const searchInput = el("input", {
       className: "input",
-      style: "max-width: 320px;",
+      style: "width: 240px; max-width: 100%;",
       value: state.commandSearch,
       placeholder: t("searchCommandsPlaceholder"),
       onInput: (e) => {
         state.commandSearch = e.target.value;
-        const term = state.commandSearch.trim().toLowerCase();
-        const filtered = (data.commands || []).filter(
-          (c) =>
-            !term ||
-            c.name.toLowerCase().includes(term) ||
-            c.file.toLowerCase().includes(term) ||
-            c.category.toLowerCase().includes(term)
-        );
-        titleNode.textContent = `${t("commandsTableTitle")} (${filtered.length})`;
-        tbody.textContent = "";
-        for (const cmd of filtered) {
-          tbody.appendChild(renderCmdRow(cmd));
-        }
+        redrawRows();
       }
     });
 
     const commandsPanel = el("section", { className: "panel" }, [
       el("div", { className: "panel-head" }, [
         titleNode,
-        searchInput
+        el("div", { className: "row-actions" }, [catSelect, searchInput])
       ]),
       el("div", { className: "table-wrap" }, [
         el("table", { className: "data-table" }, [

@@ -1,87 +1,62 @@
+const fs = require("fs-extra");
+const path = require("path");
+const { renderQuoteBoardCard } = require("../../utils/canvasTemplates");
+
 module.exports.config = {
   name: "salam",
-  version: "1.0.0",
+  version: "1.1.0",
   hasPermssion: 0,
   credits: "Al Mamun khan",
-  description: "auto reply to salam",
+  description: "Auto reply to Assalamu Alaikum greetings",
   commandCategory: "noprefix",
   usages: "assalamu alaikum",
-  cooldowns: 5,
-  dependencies: {
-    "request":"",
-    "fs-extra":"",
-    "axios":""
-  }
-
+  cooldowns: 5
 };
-module.exports.handleEvent = async ({ api, event, Threads,Users}) => {
-var id = event.senderID;
-  var name = await Users.getNameUser(event.senderID);
-    if (event.body.indexOf("assalamu alaikum")==0 || (event.body.indexOf("Assalamu alaikum")==0) || event.body.indexOf("Assalamu Alaikum")==0 ||
-event.body.indexOf("Assalamualaikum")==0 ||
-event.body.indexOf("assalamualaikum")==0 ||
-event.body.indexOf("আসসালামু আলাইকুম")==0 ||
-event.body.indexOf("ASSALAMUALAIKUM")==0 ||
-event.body.indexOf("salam")==0 ||
-event.body.indexOf("সালাম")==0 ||
-event.body.indexOf("আসসালামু")==0) {
-    const axios = global.nodemodule["axios"];
-const request = global.nodemodule["request"];
-const fs = global.nodemodule["fs-extra"];
-    var link = [
-"https://i.imgur.com/JtenMLO.jpeg",
-"https://i.imgur.com/kjvZ9iO.jpeg",
-"https://i.imgur.com/uq1X7A4.jpeg",
-"https://i.imgur.com/dMRDrVv.jpeg",
-"https://i.imgur.com/cgtD9cs.jpeg",
-"https://i.imgur.com/YCVtjm3.jpeg",
-"https://i.imgur.com/RGUxNFG.jpeg",
-"https://i.imgur.com/dA3rT0E.jpeg",
-"https://i.imgur.com/oalGZL4.jpeg",
-"https://i.imgur.com/zhSVly7.jpeg",
-"https://i.imgur.com/1dCjbJt.jpeg",
-"https://i.imgur.com/q9TICm1.jpeg",
-"https://i.imgur.com/IlYTb8a.jpeg",
-        ];
-     var callback = () => api.sendMessage({body:`╭•┄┅════❁🌺❁════┅┄•╮\n    ওয়ালাইকুম সালাম-!!🖤💫\n╰•┄┅════❁🌺❁════┅┄•╯\n\n✿🦋༎প্রি্ঁয়্ঁ গ্রুপ্ঁ মে্ঁম্ঁবা্ঁর্ঁ ${name}༎✨🧡\n⋆✦⋆⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⋆✦⋆`,attachment: fs.createReadStream(__dirname + "/cache/emon.jpeg")}, event.threadID, () => fs.unlinkSync(__dirname + "/cache/emon.jpeg"), event.messageID);
-  const timeStart = Date.now();
-  const dcm = process.uptime(); 
- var anh = Math.floor(dcm / (60 * 60));
-  var la = Math.floor((dcm % (60 * 60)) / 60);
-  var vt = Math.floor(dcm % 60);
-      const PREFIX = config.PREFIX;
-      return request(encodeURI(link[Math.floor(Math.random() * link.length)])).pipe(fs.createWriteStream(__dirname+"/cache/emon.jpeg")).on("close",() => callback());
-}
 
-  module.exports.languages = {
-  "vi": {
-    "on": "Use it the wrong way and then complain",
-    "off": "Stupid student, used it the wrong way",
-    "successText": `🧠`,
-  },
-  "en": {
-    "on": "on",
-    "off": "off",
-    "successText": "success!",
+module.exports.handleEvent = async ({ api, event, Users }) => {
+  const { threadID, messageID, senderID, body } = event;
+  if (!body) return;
+
+  const trimmed = body.trim().toLowerCase();
+  const triggers = [
+    "assalamu alaikum",
+    "assalamualaikum",
+    "আসসালামু আলাইকুম",
+    "আসসালামু",
+    "salam",
+    "সালাম"
+  ];
+  if (!triggers.some((t) => trimmed.startsWith(t))) return;
+
+  const name = (await Users.getNameUser(senderID)) || "প্রিয় বন্ধু";
+  const outDir = path.join(__dirname, "cache");
+  fs.mkdirSync(outDir, { recursive: true });
+  const cardPath = path.join(outDir, `salam_${Date.now()}.png`);
+
+  try {
+    const buf = await renderQuoteBoardCard({
+      title: "ওয়ালাইকুমুস-সালাম ওয়া রাহমাতুল্লাহ",
+      subtitle: `প্রিয় ${name}`,
+      text: "আপনার ওপর শান্তি ও আল্লাহর রহমত বর্ষিত হোক। কেমন আছেন?",
+      theme: "board",
+      uid: senderID
+    });
+    fs.writeFileSync(cardPath, buf);
+    return api.sendMessage(
+      {
+        body: `╭•┄┅════❁🌺❁════┅┄•╮\n   ওয়ালাইকুম সালাম ওয়া রাহমাতুল্লাহ! 🖤💫\n╰•┄┅════❁🌺❁════┅┄•╯\nপ্রিয় ${name}, আপনার দিনটি সুন্দর হোক!`,
+        attachment: fs.createReadStream(cardPath)
+      },
+      threadID,
+      () => { if (fs.existsSync(cardPath)) fs.unlinkSync(cardPath); },
+      messageID
+    );
+  } catch {
+    return api.sendMessage(`ওয়ালাইকুম সালাম ওয়া রাহমাতুল্লাহ, ${name}! 🌺`, threadID, messageID);
   }
-    }
-  module.exports.run = async ({ event, api, Threads, getText }) => {
-  let { threadID, messageID } = event;
-  let data = (await Threads.getData(threadID)).data;
-  if (typeof data["salam"] == "undefined" || data["salam"] == true) data["salam"] = false;
-  else data["salam"] = true;
-  await Threads.setData(threadID, {
-    data
-  });
-  global.data.threadData.set(threadID, data);
-api.sendMessage(`${(data["salam"] == false) ? getText("off") : getText("on")} ${getText("successText")}`, threadID, messageID);
-}      
+};
 
-
-
-
-
-    }
-module.exports.run = async({api,event,args,Users,Threads,Currencies}) => {
-
-   };
+module.exports.run = async ({ api, event, Users }) => {
+  const name = (await Users.getNameUser(event.senderID)) || "প্রিয় বন্ধু";
+  return api.sendMessage(`ওয়ালাইকুম সালাম ওয়া রাহমাতুল্লাহ, ${name}! 🌺`, event.threadID, event.messageID);
+};

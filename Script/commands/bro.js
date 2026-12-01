@@ -1,74 +1,58 @@
+const fs = require("fs-extra");
+const path = require("path");
+const { renderPairTemplateCard } = require("../../utils/canvasTemplates");
+
 module.exports.config = {
   name: "brother",
-  version: "7.3.1",
+  version: "7.4.0",
   hasPermssion: 0,
-  credits: "Al Mamun khan", 
-  description: "Get Pair From Mention",
+  credits: "Al Mamun khan",
+  description: "Sibling bond card from mention",
   commandCategory: "png",
   usages: "[@mention]",
-  cooldowns: 5, 
-  dependencies: {
-      "axios": "",
-      "fs-extra": "",
-      "path": "",
-      "jimp": ""
-  }
+  cooldowns: 5
 };
 
-module.exports.onLoad = async() => {
-  const { resolve } = global.nodemodule["path"];
-  const { existsSync, mkdirSync } = global.nodemodule["fs-extra"];
-  const { downloadFile } = global.utils;
-  const dirMaterial = __dirname + `/cache/canvas/`;
-  const path = resolve(__dirname, 'cache/canvas', 'sis.png');
-  if (!existsSync(dirMaterial + "canvas")) mkdirSync(dirMaterial, { recursive: true });
-  if (!existsSync(path)) await downloadFile("https://i.imgur.com/n2FGJFe.jpg", path); 
-}
-
-async function makeImage({ one, two }) {
-  const fs = global.nodemodule["fs-extra"];
-  const path = global.nodemodule["path"];
-  const axios = global.nodemodule["axios"]; 
-  const jimp = global.nodemodule["jimp"];
-  const __root = path.resolve(__dirname, "cache", "canvas");
-
-  let batgiam_img = await jimp.read(__root + "/sis.png");
-  let pathImg = __root + `/batman${one}_${two}.png`;
-  let avatarOne = __root + `/avt_${one}.png`;
-  let avatarTwo = __root + `/avt_${two}.png`;
-
-  let getAvatarOne = (await axios.get(`https://graph.facebook.com/${one}/picture?width=512&height=512&access_token=6628568379%7Cc1e620fa708a1d5696fb991c1bde5662`, { responseType: 'arraybuffer' })).data;
-  fs.writeFileSync(avatarOne, Buffer.from(getAvatarOne, 'utf-8'));
-
-  let getAvatarTwo = (await axios.get(`https://graph.facebook.com/${two}/picture?width=512&height=512&access_token=6628568379%7Cc1e620fa708a1d5696fb991c1bde5662`, { responseType: 'arraybuffer' })).data;
-  fs.writeFileSync(avatarTwo, Buffer.from(getAvatarTwo, 'utf-8'));
-
-  let circleOne = await jimp.read(await circle(avatarOne));
-  let circleTwo = await jimp.read(await circle(avatarTwo));
-  batgiam_img.composite(circleOne.resize(191, 191), 93, 111).composite(circleTwo.resize(190, 190), 434, 107);
-
-  let raw = await batgiam_img.getBufferAsync("image/png");
-
-  fs.writeFileSync(pathImg, raw);
-  fs.unlinkSync(avatarOne);
-  fs.unlinkSync(avatarTwo);
-
-  return pathImg;
-}
-async function circle(image) {
-  const jimp = require("jimp");
-  image = await jimp.read(image);
-  image.circle();
-  return await image.getBufferAsync("image/png");
-}
-
-module.exports.run = async function ({ event, api, args }) {    
-  const fs = global.nodemodule["fs-extra"];
-  const { threadID, messageID, senderID } = event;
-  const mention = Object.keys(event.mentions);
-  if (!mention[0]) return api.sendMessage("আরে বলদ একজনকে মেনশন তো করবি নাকি 😑🌚", threadID, messageID);
-  else {
-      const one = senderID, two = mention[0];
-      return makeImage({ one, two }).then(path => api.sendMessage({ body: "✧•❁ ভাই বোনের বন্ধন ❁•✧\n\n╔═══❖••° °••❖═══╗\n   আলাদা হলেও হৃদয়ে একসাথে\n╚═══❖••° °••❖═══╝\n\n    ✶⊶⊷⊷❍⊶⊷⊷✶\n\n  দূরে থাকলেও, ভালোবাসা কখনো কমে না।\n    কারণ আমরা ভাই-বোন, চিরদিনের সাথী।\n\n    ✶⊶⊷⊷❍⊶⊷⊷✶", attachment: fs.createReadStream(path) }, threadID, () => fs.unlinkSync(path), messageID));
+module.exports.run = async function ({ event, api, Users }) {
+  const { threadID, messageID, senderID, mentions } = event;
+  const targetID = Object.keys(mentions || {})[0];
+  if (!targetID) {
+    return api.sendMessage("দয়া করে একজনকে মেনশন করুন! / Please mention 1 person.", threadID, messageID);
   }
-    }
+
+  try {
+    const senderName = (await Users.getNameUser(senderID)) || "Brother";
+    const targetName = String(mentions[targetID] || "Sibling").replace("@", "").trim();
+    const outDir = path.join(__dirname, "cache");
+    fs.mkdirSync(outDir, { recursive: true });
+    const outPath = path.join(outDir, `brother_${senderID}_${targetID}_${Date.now()}.png`);
+
+    const buf = await renderPairTemplateCard({
+      cacheFile: path.join(outDir, "canvas", "sis.png"),
+      templateUrl: "https://i.imgur.com/n2FGJFe.jpg",
+      pos1: { x: 93, y: 111, w: 191, h: 191 },
+      pos2: { x: 434, y: 107, w: 190, h: 190 },
+      uid1: senderID,
+      uid2: targetID,
+      name1: senderName,
+      name2: targetName,
+      title: "ভাই বোনের বন্ধন / SIBLING BOND",
+      subtitle: "আলাদা হলেও হৃদয়ে একসাথে",
+      accent: "#38bdf8",
+      badge: "🤝"
+    });
+    fs.writeFileSync(outPath, buf);
+
+    return api.sendMessage(
+      {
+        body: "✧•❁ ভাই বোনের বন্ধন ❁•✧\nদূরে থাকলেও, ভালোবাসা কখনো কমে না।\nকারণ আমরা ভাই-বোন, চিরদিনের সাথী। 💙",
+        attachment: fs.createReadStream(outPath)
+      },
+      threadID,
+      () => { if (fs.existsSync(outPath)) fs.unlinkSync(outPath); },
+      messageID
+    );
+  } catch (err) {
+    return api.sendMessage("কার্ড তৈরি করা যায়নি, আবার চেষ্টা করুন।", threadID, messageID);
+  }
+};

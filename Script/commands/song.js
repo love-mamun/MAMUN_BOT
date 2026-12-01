@@ -112,7 +112,7 @@ module.exports.handleReply = async ({ event, api, handleReply }) => {
       );
     }
     return api.sendMessage(
-      `⚠️ Audio download blocked without YOUTUBE_COOKIES.\n🎵 ${selected.title}\n🔗 ${selected.url}`,
+      `⚠️ Direct audio stream could not be fetched (${res.error || "blocked"}).\n🎵 ${selected.title}\n🔗 ${selected.url}\n💡 Admin Console > YouTube Cookies থেকে ফিক্স করতে পারবেন।`,
       event.threadID,
       event.messageID
     );

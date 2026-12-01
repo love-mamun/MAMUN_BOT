@@ -1,30 +1,47 @@
+const fs = require("fs-extra");
+const path = require("path");
+const axios = require("axios");
+const { fetchImageBuffer } = require("../../utils/canvasTemplates");
+
 module.exports.config = {
- name: "rushia",
- version: "1.0.0",
- hasPermssion: 0,
- credits: "Al Mamun khan",
- description: "Random Rushia",
- commandCategory: "random-img",
- usages: "rushia",
- cooldowns: 3
+  name: "rushia",
+  version: "1.1.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Random SFW Anime Artwork",
+  commandCategory: "random-img",
+  usages: "rushia",
+  cooldowns: 3
 };
 
 module.exports.run = async ({ api, event }) => {
- const axios = require('axios');
- const request = require('request');
- const fs = require("fs");
- axios.get('https://saikiapi-v3-production.up.railway.app/holo/rushia').then(res => {
- let ext = res.data.url.substring(res.data.url.lastIndexOf(".") + 1);
- let callback = function () {
-     api.sendMessage({
-      attachment: fs.createReadStream(__dirname + `/cache/rushia.${ext}`)
-     }, event.threadID, () => fs.unlinkSync(__dirname + `/cache/rushia.${ext}`), event.messageID);
-   api.setMessageReaction("✅", event.messageID, (err) => {}, true);
-    };
-    request(res.data.url).pipe(fs.createWriteStream(__dirname + `/cache/rushia.${ext}`)).on("close", callback);
-   })
-      .catch(err => {
-                     api.sendMessage("there's something problem while generating photo, please try again!", event.threadID, event.messageID);
-    api.setMessageReaction("☹️", event.messageID, (err) => {}, true);
-                  })    
-}
+  const { threadID, messageID } = event;
+  const cacheDir = path.join(__dirname, "cache");
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const outPath = path.join(cacheDir, `rushia_${Date.now()}.jpg`);
+
+  try {
+    let imgUrl = null;
+    try {
+      const res = await axios.get("https://api.waifu.pics/sfw/smile", { timeout: 7000 });
+      imgUrl = res.data?.url || null;
+    } catch {}
+
+    if (!imgUrl) {
+      imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent("cute anime girl butterfly hairpins mint green hair sfw art")}?width=768&height=768&seed=${Date.now()}&nologo=true&safe=true`;
+    }
+
+    const buf = await fetchImageBuffer(imgUrl);
+    fs.writeFileSync(outPath, buf);
+    api.setMessageReaction("✅", messageID, () => {}, true);
+    return api.sendMessage(
+      { attachment: fs.createReadStream(outPath) },
+      threadID,
+      () => { try { fs.unlinkSync(outPath); } catch {} },
+      messageID
+    );
+  } catch {
+    api.setMessageReaction("☹️", messageID, () => {}, true);
+    return api.sendMessage("There was a problem generating the photo, please try again.", threadID, messageID);
+  }
+};

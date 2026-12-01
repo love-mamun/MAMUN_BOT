@@ -1,109 +1,107 @@
+const fs = require("fs-extra");
+const path = require("path");
 const axios = require("axios");
-const baseApiUrl = async () => {
-  const base = await axios.get(
-    `https://raw.githubusercontent.com/Blankid018/D1PT0/main/baseApiUrl.json`,
-  );
-  return base.data.api;
-};
+const { fetchAvatarSafe } = require("../../utils/canvasTemplates");
+
+async function getBabyTeachCount(uid) {
+  try {
+    const base = await axios.get("https://raw.githubusercontent.com/Mostakim0978/D1PT0/refs/heads/main/baseApiUrl.json", { timeout: 5000 });
+    const apiBase = base.data && base.data.api;
+    if (!apiBase) return 0;
+    const response = await axios.get(`${apiBase}/baby?list=all`, { timeout: 5000 });
+    const list = response.data?.teacher?.teacherList;
+    if (!Array.isArray(list)) return 0;
+    return list.find((t) => t[uid])?.[uid] || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function formatMoney(num) {
+  const n = Number(num) || 0;
+  const units = ["", "K", "M", "B", "T", "Q"];
+  let unit = 0;
+  let val = n;
+  while (val >= 1000 && ++unit < units.length) val /= 1000;
+  return val.toFixed(1).replace(/\.0$/, "") + units[unit];
+}
 
 module.exports = {
   config: {
     name: "spy",
-    version: "1.0",
-    hasPermission: 0,
+    version: "1.1.0",
+    hasPermssion: 0,
     usePrefix: true,
     credits: "Al Mamun khan",
     description: "Get user information and profile photo",
     commandCategory: "information",
-    cooldowns: 10,
+    cooldowns: 10
   },
 
-  run: async function ({
-    event,
-    Users,
-    api,
-    args,
-  }) {
-    const uid1 = event.senderID;
-
-    const uid2 = Object.keys(event.mentions)[0];
+  run: async function ({ event, Users, api, args }) {
+    const { threadID, messageID, senderID } = event;
+    const mentioned = Object.keys(event.mentions || {})[0];
     let uid;
 
     if (args[0]) {
-      if (/^\d+$/.test(args[0])) {
-        uid = args[0];
-      } else {
+      if (/^\d+$/.test(args[0])) uid = args[0];
+      else {
         const match = args[0].match(/profile\.php\?id=(\d+)/);
-        if (match) {
-          uid = match[1];
-        }
+        if (match) uid = match[1];
       }
     }
-
     if (!uid) {
-      uid =
-        event.type === "message_reply"
-          ? event.messageReply.senderID
-          : uid2 || uid1;
-    }
-    const response = await axios.get(
-      `${await baseApiUrl()}/baby?list=all`
-    );
-    const dataa = response.data || { teacher: { teacherList: [] } };
-    let babyTeach = 0;
-
-    if (dataa?.teacher?.teacherList?.length) {
-      babyTeach = dataa.teacher.teacherList.find((t) => t[uid])?.[uid] || 0;
+      uid = event.type === "message_reply" && event.messageReply ? event.messageReply.senderID : mentioned || senderID;
     }
 
-    const userInfo = await api.getUserInfo(uid);
-    const avatarUrl = `https://graph.facebook.com/${uid}/picture?height=1500&width=1500&access_token=6628568379%7Cc1e620fa708a1d5696fb991c1bde5662`;
+    try {
+      const [userInfo, babyTeach, userData, allUser] = await Promise.all([
+        api.getUserInfo(uid).catch(() => ({})),
+        getBabyTeachCount(uid),
+        Users.get(uid).catch(() => ({ money: 0 })),
+        Users.getAll().catch(() => [])
+      ]);
 
-    let genderText;
-    switch (userInfo[uid].gender) {
-      case 1:
-        genderText = "𝙶𝚒𝚛𝚕🙋🏻‍♀️";
-        break;
-      case 2:
-        genderText = "Boy🙋🏻‍♂️";
-        break;
-      default:
-        genderText = "𝙶𝚊𝚢🤷🏻‍♂️";
+      const info = userInfo[uid] || {};
+      const name = info.name || (await Users.getNameUser(uid).catch(() => `User ${uid}`)) || `User ${uid}`;
+      const genderText = info.gender === 1 ? "Female" : info.gender === 2 ? "Male" : "Not specified";
+
+      const rank = allUser.slice().sort((a, b) => (b.exp || 0) - (a.exp || 0)).findIndex((u) => u.userID === uid) + 1;
+      const moneyRank = allUser.slice().sort((a, b) => (b.money || 0) - (a.money || 0)).findIndex((u) => u.userID === uid) + 1;
+
+      const userInformation = [
+        "╭─[ 𝐔𝐒𝐄𝐑 𝐈𝐍𝐅𝐎 ]",
+        `├‣ Name: ${name}`,
+        `├‣ Nickname: ${info.alternateName || "None"}`,
+        `├‣ UID: ${uid}`,
+        `├‣ Class: ${info.type ? String(info.type).toUpperCase() : "Member"}`,
+        `├‣ Username: ${info.vanity || "None"}`,
+        `├‣ Gender: ${genderText}`,
+        `├‣ Birthday: ${info.isBirthday && info.isBirthday !== false ? info.isBirthday : "Private"}`,
+        `├‣ Friend with bot: ${info.isFriend ? "Yes ✅" : "No ❎"}`,
+        `╰‣ Profile URL: ${info.profileUrl || `https://facebook.com/${uid}`}`,
+        "",
+        "╭─[ 𝐔𝐒𝐄𝐑 𝐒𝐓𝐀𝐓𝐒 ]",
+        `├‣ Money: $${formatMoney(userData?.money || 0)}`,
+        `├‣ Rank: ${rank > 0 ? `#${rank}/${allUser.length}` : "N/A"}`,
+        `├‣ Money Rank: ${moneyRank > 0 ? `#${moneyRank}/${allUser.length}` : "N/A"}`,
+        `╰‣ Baby Teach: ${babyTeach}`
+      ].join("\n");
+
+      const cacheDir = path.join(__dirname, "cache");
+      fs.mkdirSync(cacheDir, { recursive: true });
+      const outPath = path.join(cacheDir, `spy_${uid}_${Date.now()}.png`);
+      const avBuf = await fetchAvatarSafe(uid, name, 512);
+      fs.writeFileSync(outPath, avBuf);
+
+      return api.sendMessage(
+        { body: userInformation, attachment: fs.createReadStream(outPath) },
+        threadID,
+        () => { try { fs.unlinkSync(outPath); } catch {} },
+        messageID
+      );
+    } catch (err) {
+      return api.sendMessage(`Could not load user profile: ${err.message}`, threadID, messageID);
     }
-
-    const money = (await Users.get(uid)).money;
-const allUser = await Users.getAll(), rank = allUser.slice().sort((a, b) => b.exp - a.exp).findIndex(user => user.userID === uid) + 1, moneyRank = allUser.slice().sort((a, b) => b.money - a.money).findIndex(user => user.userID === uid) + 1;
-
-    const position = userInfo[uid].type;
-
-    const userInformation = `
-╭─[ 𝐔𝐒𝐄𝐑 𝐈𝐍𝐅𝐎 ]
-├‣ 𝙽𝚊𝚖𝚎: ${userInfo[uid].name}
-├‣ 𝙽𝚒𝚌𝚔𝙽𝚊𝚖𝚎: ${userInfo[uid].alternateName || "𝙽𝚘𝚗𝚎"}
-├‣ 𝚄𝙸𝙳: ${uid}
-├‣ 𝙲𝚕𝚊𝚜𝚜: ${position ? position?.toUpperCase() : "𝙽𝚘𝚛𝚖𝚊𝚕 𝚄𝚜𝚎𝚛🥺"}
-├‣ 𝚄𝚜𝚎𝚛𝚗𝚊𝚖𝚎: ${userInfo[uid].vanity ? userInfo[uid].vanity : "𝙽𝚘𝚗𝚎"}
-├‣ 𝙶𝚎𝚗𝚍𝚎𝚛: ${genderText}
-├‣ 𝙱𝚒𝚛𝚝𝚑𝚍𝚊𝚢: ${userInfo[uid].isBirthday !== false ? userInfo[uid].isBirthday : "𝙿𝚛𝚒𝚟𝚊𝚝𝚎"}
-├‣ 𝙵𝚛𝚒𝚎𝚗𝚍 𝚠𝚒𝚝𝚑 𝚋𝚘𝚝: ${userInfo[uid].isFriend ? "𝚈𝚎𝚜✅" : "𝙽𝚘❎"}
-╰‣ 𝙿𝚛𝚘𝚏𝚒𝚕𝚎 𝚄𝚁𝙻: ${userInfo[uid].profileUrl}
-
-╭─[ 𝐔𝐒𝐄𝐑 𝐒𝐓𝐀𝐓𝐒 ]
-├‣ 𝙼𝚘𝚗𝚎𝚢: $${formatMoney(money)}
-├‣ 𝚁𝚊𝚗𝚔: #${rank}/${allUser.length}
-├‣ 𝙼𝚘𝚗𝚎𝚢 𝚁𝚊𝚗𝚔: #${moneyRank}/${allUser.length}
-╰‣ 𝙱𝚊𝚋𝚢 𝚝𝚎𝚊𝚌𝚑: ${babyTeach || 0}`;
-const avatarStream = (await require("axios").get(avatarUrl, { responseType: "stream" })).data;
-   api.sendMessage({
-      body: userInformation,
-      attachment: avatarStream,
-    }, event.threadID, event.messageID);
-  },
+  }
 };
-
-function formatMoney(num) {
-  const units = ["", "K", "M", "B", "T", "Q", "Qi", "Sx", "Sp", "Oc", "N", "D"];
-  let unit = 0;
-  while (num >= 1000 && ++unit < units.length) num /= 1000;
-  return num.toFixed(1).replace(/\.0$/, "") + units[unit];
-}

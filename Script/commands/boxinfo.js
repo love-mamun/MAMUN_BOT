@@ -1,53 +1,64 @@
-const fs = require("fs");
-const request = require("request");
+const fs = require("fs-extra");
+const path = require("path");
+const { fetchImageBuffer, getBrandBannerPath } = require("../../utils/canvasTemplates");
+
 module.exports.config = {
-	name: "groupinfo",
-	version: "1.0.0", 
-	hasPermssion: 1,
-	credits: "Al Mamun khan",
-	description: "View your box information",
-	commandCategory: "Box", 
-	usages: "groupinfo", 
-	cooldowns: 0,
-	dependencies: [] 
+  name: "groupinfo",
+  version: "1.1.0",
+  hasPermssion: 1,
+  credits: "Al Mamun khan",
+  description: "View current group information",
+  commandCategory: "Box",
+  usages: "groupinfo",
+  cooldowns: 3
 };
 
-module.exports.run = async function({ api, event, args }) {
-	let threadInfo = await api.getThreadInfo(event.threadID);
-	var memLength = threadInfo.participantIDs.length;
-	let threadMem = threadInfo.participantIDs.length;
-	var nameMen = [];
-    var gendernam = [];
-    var gendernu = [];
-    var nope = [];
-     for (let z in threadInfo.userInfo) {
-     	var gioitinhone = threadInfo.userInfo[z].gender;
-     	var nName = threadInfo.userInfo[z].name;
-        if(gioitinhone == "MALE"){gendernam.push(z+gioitinhone)}
-        else if(gioitinhone == "FEMALE"){gendernu.push(gioitinhone)}
-            else{nope.push(nName)}
-    };
-	var nam = gendernam.length;
-    var nu = gendernu.length;
-	let qtv = threadInfo.adminIDs.length;
-	let sl = threadInfo.messageCount;
-	let u = threadInfo.nicknames;
-	let icon = threadInfo.emoji;
-	let threadName = threadInfo.threadName;
-	let id = threadInfo.threadID;
-	let sex = threadInfo.approvalMode;
-			var pd = sex == false ? 'Turned off' : sex == true ? 'Turned on' : 'Kh';
-			var callback = () =>
-				api.sendMessage(
-					{
-						body: `🔧 GC Name: ${threadName}\n🔧 Group ID: ${id}\n🔧 Approval: ${pd}\n🔧 Emoji: ${icon}\n🔧 Information: including ${threadMem} members\n🔧 Number of males: ${nam} members\n🔧 Number of females: ${nu} members\n🔧 With ${qtv} administrators\n🔧 Total number of messages: ${sl} msgs.\n\nMade with ❤️ by: Al Mamun khan (@hunterking42)`,
-						attachment: fs.createReadStream(__dirname + '/cache/1.png')
-					},
-					event.threadID,
-					() => fs.unlinkSync(__dirname + '/cache/1.png'),
-					event.messageID
-				);
-			return request(encodeURI(`${threadInfo.imageSrc}`))
-				.pipe(fs.createWriteStream(__dirname + '/cache/1.png'))
-				.on('close', () => callback());
-	    }
+module.exports.run = async function ({ api, event }) {
+  const { threadID, messageID } = event;
+  try {
+    const threadInfo = await api.getThreadInfo(threadID);
+    const threadMem = (threadInfo.participantIDs || []).length;
+    const male = (threadInfo.userInfo || []).filter((u) => u.gender === "MALE").length;
+    const female = (threadInfo.userInfo || []).filter((u) => u.gender === "FEMALE").length;
+    const admins = (threadInfo.adminIDs || []).length;
+    const approval = threadInfo.approvalMode ? "Turned on" : "Turned off";
+
+    const body = [
+      `🔧 Group Name: ${threadInfo.threadName || "Group"}`,
+      `🔧 Group ID: ${threadInfo.threadID}`,
+      `🔧 Approval: ${approval}`,
+      `🔧 Emoji: ${threadInfo.emoji || "Default"}`,
+      `🔧 Total Members: ${threadMem}`,
+      `🔧 Male: ${male} | Female: ${female}`,
+      `🔧 Administrators: ${admins}`,
+      `🔧 Total Messages: ${threadInfo.messageCount || 0}`,
+      "",
+      "Made with ❤️ by: Al Mamun khan (@hunterking42)"
+    ].join("\n");
+
+    const cacheDir = path.join(__dirname, "cache");
+    fs.mkdirSync(cacheDir, { recursive: true });
+    const outPath = path.join(cacheDir, `groupinfo_${threadID}_${Date.now()}.png`);
+
+    if (threadInfo.imageSrc) {
+      try {
+        const buf = await fetchImageBuffer(threadInfo.imageSrc);
+        fs.writeFileSync(outPath, buf);
+        return api.sendMessage(
+          { body, attachment: fs.createReadStream(outPath) },
+          threadID,
+          () => { try { fs.unlinkSync(outPath); } catch {} },
+          messageID
+        );
+      } catch {}
+    }
+
+    const banner = getBrandBannerPath();
+    if (banner) {
+      return api.sendMessage({ body, attachment: fs.createReadStream(banner) }, threadID, messageID);
+    }
+    return api.sendMessage(body, threadID, messageID);
+  } catch (err) {
+    return api.sendMessage(`Failed to fetch group info: ${err.message}`, threadID, messageID);
+  }
+};

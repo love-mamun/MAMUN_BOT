@@ -44,7 +44,7 @@ module.exports = {
         return api.sendMessage(
           {
             attachment: fs.createReadStream(res.filePath),
-            body: `🖤 Title: ${res.meta.title}\n🎧 Mode: ${type === "audio" ? "Audio" : "Video"} (${res.source === "soundcloud-fallback" ? "Audio Mirror" : "YouTube"})`
+            body: `🖤 Title: ${res.meta.title}\n🎧 Format: ${res.format || type.toUpperCase()} (${res.source === "soundcloud-fallback" ? "Audio Mirror" : "YouTube"})`
           },
           event.threadID,
           () => {
@@ -58,7 +58,7 @@ module.exports = {
       }
 
       api.setMessageReaction("⚠️", event.messageID, () => {}, true);
-      const msg = `⚠️ Direct ${type} stream unavailable without YOUTUBE_COOKIES.\n🖤 Title: ${res.meta.title}\n🔗 Link: ${res.meta.url}`;
+      const msg = `⚠️ Direct ${type} stream blocked on host. Update YouTube Cookies in Admin Console.\n🖤 Title: ${res.meta.title}\n🔗 Link: ${res.meta.url}`;
       return api.sendMessage(
         res.thumbnailPath ? { body: msg, attachment: fs.createReadStream(res.thumbnailPath) } : msg,
         event.threadID,

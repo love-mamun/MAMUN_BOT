@@ -1,112 +1,110 @@
+const fs = require("fs-extra");
+const path = require("path");
+const { fetchImageBuffer, fetchAvatarSafe } = require("../../utils/canvasTemplates");
+
 module.exports.config = {
-    name: "ckbot",
-    version: "1.0.0",
-    hasPermssion: 0,
-    credits: "Al Mamun khan",
-    description: "DESCRIPTION ABOUT BOT",
-    commandCategory: "Media",
-    usages: "",
-    cooldowns: 4,
-    dependencies: {
-        "request": "",
-        "fs": ""
-    }
-    
+  name: "ckbot",
+  version: "1.1.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Check user, group, or bot admin information",
+  commandCategory: "Media",
+  usages: "[user | user @tag | box | admin]",
+  cooldowns: 4
 };
 
-module.exports.run = async({api,event,args}) => {
-    const fs = global.nodemodule["fs-extra"];
-    const request = global.nodemodule["request"];
-    const threadSetting = global.data.threadData.get(parseInt(event.threadID)) || {};
-    const prefix = (threadSetting.hasOwnProperty("PREFIX")) ? threadSetting.PREFIX : global.config.PREFIX;
-     if (args.length == 0) return api.sendMessage(`You can use:\n\n${prefix}${this.config.name} user => it will take your own information.\n\n${prefix}${this.config.name} user @[Tag] => it will get friend information tag.\n\n${prefix}${this.config.name} box => it will get your box information (number of members, djt each other,...)\n\n${prefix}${this.config.name} user box [uid || tid.:\n\n${prefix}${this.config.name} admin => Admin Bot's Personal Information]`, event.threadID, event.messageID);
-    if (args[0] == "box") {
-           if(args[1]){ let threadInfo = await api.getThreadInfo(args[1]);
-           let imgg = threadInfo.imageSrc;
-           var gendernam = [];
-            var gendernu = [];
-                for (let z in threadInfo.userInfo) {
-                var gioitinhone = threadInfo.userInfo[z].gender;
-                if(gioitinhone == "MALE"){gendernam.push(gioitinhone)
-                }else{gendernu.push(gioitinhone)
-                }};
-             var nam = gendernam.length;
-             var nu = gendernu.length;
-             let sex = threadInfo.approvalMode;
-       var pd = sex == false ? "Turn off" : sex == true ? "turn on" : "NS";
-       if(!imgg) api.sendMessage(`Group name: ${threadInfo.threadName}\nTID: ${args[1]}\nApproved: ${pd}\nEmoji: ${threadInfo.emoji}\nInformation: \n»${threadInfo.participantIDs.length} members and ${threadInfo.adminIDs.length} administrators.\n»Including ${nam} boy and ${nu} female.\n»Total number of messages: ${threadInfo.messageCount}.`,event.threadID,event.messageID);
-        else var callback = () => api.sendMessage({body:`Group name: ${threadInfo.threadName}\nTID: ${args[1]}\nApproved: ${pd}\nEmoji: ${threadInfo.emoji}\nInformation: \n»${threadInfo.participantIDs.length} members and ${threadInfo.adminIDs.length}administrators.\n»Including ${nam} boy and ${nu} female.\n»Total number of messages: ${threadInfo.messageCount}.`,attachment: fs.createReadStream(__dirname + "/cache/1.png")}, event.threadID, () => fs.unlinkSync(__dirname + "/cache/1.png"), event.messageID); 
-      return request(encodeURI(`${threadInfo.imageSrc}`)).pipe(fs.createWriteStream(__dirname+'/cache/1.png')).on('close',() => callback());
-      
-      }
-          
-            let threadInfo = await api.getThreadInfo(event.threadID);
-            let img = threadInfo.imageSrc;
-            var gendernam = [];
-            var gendernu = [];
-                for (let z in threadInfo.userInfo) {
-                var gioitinhone = threadInfo.userInfo[z].gender;
-                if(gioitinhone == "MALE"){gendernam.push(gioitinhone)
-                }else{gendernu.push(gioitinhone)
-                }};
-             var nam = gendernam.length;
-             var nu = gendernu.length;
-             let sex = threadInfo.approvalMode;
-       var pd = sex == false ? "Turn off" : sex == true ? "turn on" : "NS";
-          if(!img) api.sendMessage(`Group name: ${threadInfo.threadName}\nTID: ${event.threadID}\nApproved: ${pd}\nEmoji: ${threadInfo.emoji}\nInformation: \n»${threadInfo.participantIDs.length} members and ${threadInfo.adminIDs.length} administrators.\n»Including ${nam} boy and ${nu} nữ.\n»Total number of messages: ${threadInfo.messageCount}.`,event.threadID,event.messageID)
-          else  var callback = () => api.sendMessage({body:`Group name: ${threadInfo.threadName}\nTID: ${event.threadID}\nBrowser: ${pd}\nEmoji: ${threadInfo.emoji}\nInformation: \n»${threadInfo.participantIDs.length} members and ${threadInfo.adminIDs.length} administrators.\n»Including ${nam} boy and ${nu} female.\n»Total number of messages: ${threadInfo.messageCount}.`,attachment: fs.createReadStream(__dirname + "/cache/1.png")}, event.threadID, () => fs.unlinkSync(__dirname + "/cache/1.png"), event.messageID);   
-      return request(encodeURI(`${threadInfo.imageSrc}`)).pipe(fs.createWriteStream(__dirname+'/cache/1.png')).on('close',() => callback());
-    }
-               if (args.length == 0) return api.sendMessage(`You can use:\n\n${prefix}${this.config.name} user => it will get your own information.\n\n${prefix}${this.config.name} user @[Tag] => it will get the information of the person you tag.\n\n${prefix}${this.config.name} box => it will get your box information (number of members, djt each other,...)\n\n${prefix}${this.config.name} user box [uid || tid]`, event.threadID, event.messageID);
-    if (args[0] == "admin") {
-      var callback = () => api.sendMessage(
-  {body:`———»ADMIN BOT«———\n❯ Name: Al Mamun khan (@hunterking42)\n❯ Facebook: https://www.facebook.com/hunterking42\n❯ Thanks for using ${global.config.BOTNAME} bot`,
-    attachment: fs.createReadStream(__dirname + "/cache/1.png")}, event.threadID, () => 
-    fs.unlinkSync(__dirname + "/cache/1.png"));  
-      return request(encodeURI(`https://graph.facebook.com/${(global.config.ADMINBOT && global.config.ADMINBOT[0]) || "hunterking42"}/picture?height=720&width=720&access_token=6628568379%7Cc1e620fa708a1d5696fb991c1bde5662`)).pipe(
-fs.createWriteStream(__dirname+'/cache/1.png')).on('close',() => callback());
-    
-      };
+module.exports.run = async ({ api, event, args }) => {
+  const { threadID, messageID, senderID } = event;
+  const threadSetting = global.data.threadData.get(parseInt(threadID, 10)) || {};
+  const prefix = threadSetting.hasOwnProperty("PREFIX") ? threadSetting.PREFIX : global.config.PREFIX;
 
-if (args[0] == "user") { 
-    if(!args[1]){
-    if(event.type == "message_reply") id = event.messageReply.senderID
-    else id = event.senderID;
-    let data = await api.getUserInfo(id);
-    let url = data[id].profileUrl;
-    let b = data[id].isFriend == false ? "are not !" : data[id].isFriend == true ? "Yes !" : "Damn";
-    let sn = data[id].vanity;
-    let name = await data[id].name;
-    var sex = await data[id].gender;
-    var gender = sex == 2 ? "Male" : sex == 1 ? "Female" : "Tran Duc Bo";
-    var callback = () => api.sendMessage({body:`Name: ${name}` + `\nUser url: ${url}` + `\nUser name: ${sn}\nUID: ${id}\nGender: ${gender}\nMake friends with bots: ${b}`,attachment: fs.createReadStream(__dirname + "/cache/1.png")}, event.threadID, () => fs.unlinkSync(__dirname + "/cache/1.png"),event.messageID); 
-       return request(encodeURI(`https://graph.facebook.com/${id}/picture?height=720&width=720&access_token=6628568379%7Cc1e620fa708a1d5696fb991c1bde5662`)).pipe(fs.createWriteStream(__dirname+'/cache/1.png')).on('close',() => callback());
-   }
-    else {
-    
-    if (args.join().indexOf('@') !== -1){
-    var mentions = Object.keys(event.mentions)
-    let data = await api.getUserInfo(mentions);
-    let url = data[mentions].profileUrl;
-    let b = data[mentions].isFriend == false ? "are not !" : data[mentions].isFriend == true ? "yes!" : "Dammit";
-    let sn = data[mentions].vanity;
-    let name = await data[mentions].name;
-    var sex = await data[mentions].gender;
-    var gender = sex == 2 ? "Male" : sex == 1 ? "Female" : "Tran Duc Bo";
-    var callback = () => api.sendMessage({body:`Name: ${name}` + `\nPersonal URL: ${url}` + `\n💦User name: ${sn}\nUID: ${mentions}\nSex: ${gender}\nMake friends with bots: ${b}`,attachment: fs.createReadStream(__dirname + "/cache/1.png")}, event.threadID, () => fs.unlinkSync(__dirname + "/cache/1.png"),event.messageID);   
-       return request(encodeURI(`https://graph.facebook.com/${mentions}/picture?height=720&width=720&access_token=6628568379%7Cc1e620fa708a1d5696fb991c1bde5662`)).pipe(fs.createWriteStream(__dirname+'/cache/1.png')).on('close',() => callback());
-    }
-    else {
-    let data = await api.getUserInfo(args[1]);
-    let url = data[args[1]].profileUrl;
-    let b = data[args[1]].isFriend == false ? "are not !" : data[args[1]].isFriend == true ? "yes!" : "Damn";
-    let sn = data[args[1]].vanity;
-    let name = await data[args[1]].name;
-    var sex = await data[args[1]].gender;
-    var gender = sex == 2 ? "Name" : sex == 1 ? "Female" : "Tran Duc Bo";
-    var callback = () => api.sendMessage({body:`Name: ${name}` + `\nPersonal URL: ${url}` + `\nUser name: ${sn}\nUID: ${args[1]}\nGender: ${gender}\nMake friends with bots: ${b}`,attachment: fs.createReadStream(__dirname + "/cache/1.png")}, event.threadID, () => fs.unlinkSync(__dirname + "/cache/1.png"),event.messageID);   
-       return request(encodeURI(`https://graph.facebook.com/${args[1]}/picture?height=720&width=720&access_token=6628568379%7Cc1e620fa708a1d5696fb991c1bde5662`)).pipe(fs.createWriteStream(__dirname+'/cache/1.png')).on('close',() => callback());
-    }
-     }
-     }
+  if (!args.length) {
+    return api.sendMessage(
+      `Usage:\n• ${prefix}${this.config.name} user — Your info\n• ${prefix}${this.config.name} user @tag — Tagged user info\n• ${prefix}${this.config.name} box — Current group info\n• ${prefix}${this.config.name} admin — Bot owner info`,
+      threadID,
+      messageID
+    );
+  }
+
+  const cacheDir = path.join(__dirname, "cache");
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const outPath = path.join(cacheDir, `ckbot_${Date.now()}.png`);
+
+  try {
+    if (args[0] === "box") {
+      const targetTid = args[1] || threadID;
+      const threadInfo = await api.getThreadInfo(targetTid);
+      const maleCount = (threadInfo.userInfo || []).filter((u) => u.gender === "MALE").length;
+      const femaleCount = (threadInfo.userInfo || []).filter((u) => u.gender === "FEMALE").length;
+      const approval = threadInfo.approvalMode ? "On" : "Off";
+
+      const body = [
+        `📌 Group: ${threadInfo.threadName || "Group"}`,
+        `🆔 TID: ${targetTid}`,
+        `🛡 Approval: ${approval}`,
+        `😀 Emoji: ${threadInfo.emoji || "Default"}`,
+        `👥 Members: ${(threadInfo.participantIDs || []).length} (Admins: ${(threadInfo.adminIDs || []).length})`,
+        `👨 Male: ${maleCount} | 👩 Female: ${femaleCount}`,
+        `💬 Total Messages: ${threadInfo.messageCount || 0}`
+      ].join("\n");
+
+      if (threadInfo.imageSrc) {
+        try {
+          const buf = await fetchImageBuffer(threadInfo.imageSrc);
+          fs.writeFileSync(outPath, buf);
+          return api.sendMessage(
+            { body, attachment: fs.createReadStream(outPath) },
+            threadID,
+            () => { try { fs.unlinkSync(outPath); } catch {} },
+            messageID
+          );
+        } catch {}
       }
+      return api.sendMessage(body, threadID, messageID);
+    }
+
+    if (args[0] === "admin") {
+      const adminUid = (global.config.ADMINBOT && global.config.ADMINBOT[0]) || "61551846081032";
+      const avBuf = await fetchAvatarSafe(adminUid, "Al Mamun", 512);
+      fs.writeFileSync(outPath, avBuf);
+      return api.sendMessage(
+        {
+          body: `———» ADMIN BOT «———\n❯ Name: Al Mamun khan (@hunterking42)\n❯ Facebook: https://www.facebook.com/hunterking42\n❯ Bot: ${global.config.BOTNAME}`,
+          attachment: fs.createReadStream(outPath)
+        },
+        threadID,
+        () => { try { fs.unlinkSync(outPath); } catch {} },
+        messageID
+      );
+    }
+
+    if (args[0] === "user") {
+      const mentions = Object.keys(event.mentions || {});
+      let id = senderID;
+      if (mentions.length) id = mentions[0];
+      else if (args[1]) id = args[1];
+      else if (event.type === "message_reply" && event.messageReply) id = event.messageReply.senderID;
+
+      const data = await api.getUserInfo(id);
+      const u = data?.[id] || {};
+      const gender = u.gender === 2 ? "Male" : u.gender === 1 ? "Female" : "Private";
+      const isFriend = u.isFriend ? "Yes" : "No";
+      const avBuf = await fetchAvatarSafe(id, u.name || "User", 512);
+      fs.writeFileSync(outPath, avBuf);
+
+      return api.sendMessage(
+        {
+          body: `👤 Name: ${u.name || "User"}\n🔗 Profile: ${u.profileUrl || `https://facebook.com/${id}`}\n🏷 Username: ${u.vanity || "None"}\n🆔 UID: ${id}\n⚧ Gender: ${gender}\n🤝 Friend with bot: ${isFriend}`,
+          attachment: fs.createReadStream(outPath)
+        },
+        threadID,
+        () => { try { fs.unlinkSync(outPath); } catch {} },
+        messageID
+      );
+    }
+
+    return api.sendMessage(`Unknown option "${args[0]}". Try: ${prefix}${this.config.name}`, threadID, messageID);
+  } catch (err) {
+    return api.sendMessage(`Error: ${err.message}`, threadID, messageID);
+  }
+};

@@ -27,7 +27,14 @@ function createEmptyState() {
       passiveEvents: [],
       conflicts: [],
       lastCookieCheck: null
-    }
+    },
+    youtubeCookies: {
+      rawNetscape: "",
+      entryCount: 0,
+      source: "none",
+      updatedAt: null
+    },
+    offlineProfiles: {}
   };
 }
 
@@ -483,6 +490,108 @@ class UpgradeStore {
   getRuntimeMeta() {
     this.refreshFromDisk();
     return clone(this.state.runtimeMeta);
+  }
+
+  // ---- YouTube Cookie Storage (Server-Side Only) ----
+  getYoutubeCookieText() {
+    if (process.env.YOUTUBE_COOKIES && process.env.YOUTUBE_COOKIES.trim()) {
+      return process.env.YOUTUBE_COOKIES.trim();
+    }
+    this.refreshFromDisk();
+    return String((this.state.youtubeCookies && this.state.youtubeCookies.rawNetscape) || "").trim();
+  }
+
+  getYoutubeCookieMeta() {
+    if (process.env.YOUTUBE_COOKIES && process.env.YOUTUBE_COOKIES.trim()) {
+      const text = process.env.YOUTUBE_COOKIES.trim();
+      const lines = text.split(/\r?\n/).filter((l) => l.trim() && !l.trim().startsWith("#")).length;
+      return {
+        configured: true,
+        source: "env",
+        count: lines || 1,
+        updatedAt: null
+      };
+    }
+    this.refreshFromDisk();
+    const yt = this.state.youtubeCookies || {};
+    return {
+      configured: Boolean(yt.rawNetscape && yt.rawNetscape.trim()),
+      source: yt.source || "none",
+      count: Number(yt.entryCount || 0),
+      updatedAt: yt.updatedAt || null
+    };
+  }
+
+  setYoutubeCookies(rawNetscape, entryCount = 0, source = "web-console") {
+    this.refreshFromDisk();
+    const clean = String(rawNetscape || "").trim();
+    const computedCount =
+      entryCount || clean.split(/\r?\n/).filter((l) => l.trim() && !l.trim().startsWith("#")).length;
+    this.state.youtubeCookies = {
+      rawNetscape: clean,
+      entryCount: computedCount,
+      source: clean ? source : "none",
+      updatedAt: clean ? new Date().toISOString() : null
+    };
+    this._saveSync();
+    return this.getYoutubeCookieMeta();
+  }
+
+  clearYoutubeCookies() {
+    this.refreshFromDisk();
+    this.state.youtubeCookies = {
+      rawNetscape: "",
+      entryCount: 0,
+      source: "none",
+      updatedAt: null
+    };
+    this._saveSync();
+    return this.getYoutubeCookieMeta();
+  }
+
+  // ---- Offline Profiles (Economy, Tasbih, Streaks, Badges, Squads) ----
+  getOfflineProfile(userID) {
+    this.refreshFromDisk();
+    const uid = String(userID || "").trim();
+    const base = {
+      uid,
+      bank: 0,
+      xp: 0,
+      streak: 0,
+      lastStreakDay: null,
+      lastWeeklyAt: 0,
+      lastVaultAt: 0,
+      lastGiftDay: null,
+      tasbih: 0,
+      istighfar: 0,
+      badges: [],
+      equippedBadge: null,
+      pet: { name: "Buddy", hunger: 80, mood: 80, level: 1 },
+      squad: null,
+      questsDone: {},
+      achievements: [],
+      gamesWon: 0
+    };
+    const saved = (this.state.offlineProfiles && this.state.offlineProfiles[uid]) || null;
+    return saved ? mergeDeep(base, saved) : base;
+  }
+
+  updateOfflineProfile(userID, updater) {
+    this.refreshFromDisk();
+    const uid = String(userID || "").trim();
+    if (!uid) return null;
+    const current = this.getOfflineProfile(uid);
+    const next = typeof updater === "function" ? updater(clone(current)) : mergeDeep(current, updater);
+    if (!this.state.offlineProfiles) this.state.offlineProfiles = {};
+    this.state.offlineProfiles[uid] = next;
+    this._saveSync();
+    return clone(next);
+  }
+
+  listOfflineProfiles() {
+    this.refreshFromDisk();
+    const map = this.state.offlineProfiles || {};
+    return Object.keys(map).map((uid) => this.getOfflineProfile(uid));
   }
 }
 

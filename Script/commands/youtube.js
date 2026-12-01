@@ -68,7 +68,7 @@ module.exports = {
         if (res.ok && res.filePath) {
           return api.sendMessage(
             {
-              body: `• Title: ${res.meta.title}\n• Source: ${res.source === "soundcloud-fallback" ? "Audio Mirror" : "YouTube"}`,
+              body: `• Title: ${res.meta.title}\n• Format: ${res.format || mode.toUpperCase()} (${res.source === "soundcloud-fallback" ? "Audio Mirror" : "YouTube"})`,
               attachment: fs.createReadStream(res.filePath)
             },
             threadID,
@@ -76,7 +76,7 @@ module.exports = {
             messageID
           );
         }
-        const infoBody = `⚠️ Direct ${mode} stream is blocked by YouTube bot verification on this host.\n• Title: ${res.meta.title}\n• Channel: ${res.meta.author}\n• Link: ${res.meta.url}`;
+        const infoBody = `⚠️ Direct ${mode} stream is currently blocked on this cloud IP. Add YOUTUBE_COOKIES in the Admin Console.\n• Title: ${res.meta.title}\n• Channel: ${res.meta.author}\n• Link: ${res.meta.url}`;
         return api.sendMessage(
           res.thumbnailPath ? { body: infoBody, attachment: fs.createReadStream(res.thumbnailPath) } : infoBody,
           threadID,

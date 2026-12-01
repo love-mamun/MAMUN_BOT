@@ -60,7 +60,7 @@ module.exports = {
         const res = await downloadMedia({ queryOrUrl, mode, outDir: cacheDir });
         if (res.ok && res.filePath) {
           return api.sendMessage(
-            { body: `• Title: ${res.meta.title}`, attachment: fs.createReadStream(res.filePath) },
+            { body: `• Title: ${res.meta.title}\n• Format: ${res.format || mode.toUpperCase()}`, attachment: fs.createReadStream(res.filePath) },
             threadID,
             () => { try { fs.unlinkSync(res.filePath); } catch {} },
             messageID

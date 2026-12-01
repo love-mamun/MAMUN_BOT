@@ -1,51 +1,122 @@
-module.exports.config = {
-    name: "taixiu",
-    version: "1.0.0",
-    hasPermssion: 0,
-    credits: "Al Mamun khan",
-    description: "Chơi tài xỉu",
-    commandCategory: "Trò chơi",
-    usages: "[tài/xỉu]",
-    cooldowns: 5
-};
-module.exports.run = async function ({ api, event, args, Currencies, Users }) {
-    const { senderID, messageID, threadID } = event;
-    const axios = require('axios');
-    const fs = require("fs-extra");
-    const dataMoney = await Currencies.getData(senderID);
-    const moneyUser = dataMoney.money;
-    const thinh = ["Cờ bạc là bác thằng bần", "Bạn chơi, bạn thắng, bạn chơi, bạn thua. Bạn lại tiếp tục chơi.", "Người không chơi là người không bao giờ thắng", "Bạn không bao giờ biết điều gì tồi tệ hơn vận xui mà bạn có.", "Cách an toàn nhất để nhân đôi số tiền của bạn là gấp nó lại 1 lần và để vào túi.", "Cờ bạc là nguyên tắc vốn có của bản chất con người.", "Đánh đề thì chỉ có ra đê mà ở", "Cách tốt nhất để Ném xúc xắc là ném chúng đi và đừng chơi nữa.", "Ăn tiền cược của bạn nhưng đừng cược tiền ăn", "Áo quần bán hết, ngồi trần tô hô", "Đánh bạc quen tay, ngủ ngày quen mắt, ăn vặt quen mồm.", "Cược càng ít, khi thắng bạn càng thua nhiều", "Cờ bạc, khiến chúng ta mất hai thứ quý giá nhất của đời người. Đó là thời gian và tiền bạc", "Cờ bạc ai thua, ai thắng, ai không thắng để rồi lại sẽ thua.", "Cờ bạc có thắng có thua, thắng thì ít mà thua thì nhiều."];
-    if (!args[0]) return api.sendMessage("Bạn phải cược tài hoặc xỉu...", threadID, messageID);
-    const choose = args[0]
-    if (choose.toLowerCase() != 'tài' && choose.toLowerCase() != 'xỉu') return api.sendMessage("Chỉ đặt cược tài hoặc xỉu!", threadID, messageID)
-    var money = args[1]
-  if (money.toLowerCase() == "all") var money = `${moneyUser}`
-    if (money < 50 || isNaN(money)) return api.sendMessage("Mức đặt cược của bạn không phù hợp hoặc dưới 50$!!!", threadID, messageID);
-    if (moneyUser < money) return api.sendMessage(`⚡️Số dư bạn không đủ ${money}$ để có thể chơi`, threadID, messageID);
-    try {
-        const res = (await axios.get(`https://apiuwuapi.ducdz999.repl.co/game/taixiu`)).data
-        const image = [];
-        const result = res.result;
-        const ketqua = res.total;
-        if(result == false) result = '3 mặt cùng loại';
-        for (let i in res.images) {
-            var path = __dirname + `/cache/${i}.png`;
-            var img = (await axios.get(`${res.images[i]}`, { responseType: "arraybuffer" })).data;
-            fs.writeFileSync(path, Buffer.from(img, "utf-8"));
-            image.push(fs.createReadStream(path));
-        }
-        if (choose.toLowerCase() == result) {
-            await Currencies.increaseMoney(senderID, parseInt(money * 1));
-            api.sendMessage({ body: `🌸=== [ 𝐘𝐎𝐔 𝐖𝐈𝐍 ] ===🌸\n\n🎋 𝗕𝗮̣𝗻 𝘁𝗵𝗮̆́𝗻𝗴 𝗰𝘂̛𝗼̛̣𝗰\n🧧 𝗠𝗮𝗻𝗴 𝘃𝗲̂̀ 𝘀𝗼̂́ 𝘁𝗶𝗲̂̀𝗻: ${money*1}$ 💵\n🎲 𝗞𝗲̂́𝘁 𝗾𝘂𝗮̉: ${result} ${ketqua}\n━━━━━━━━━━━━\n${thinh[Math.floor(Math.random() * thinh.length)]}`, attachment: image }, threadID, messageID);
-        } else {
-            await Currencies.decreaseMoney(senderID, parseInt(money));
-            api.sendMessage({ body: `🌸=== [ 𝐘𝐎𝐔 𝐋𝐎𝐒𝐄 ] ===🌸\n\n🎋 𝗕𝗮̣𝗻 𝘁𝗵𝘂𝗮 𝗰𝘂̛𝗼̛̣𝗰\n🧨 𝗕𝗼̂́𝗰 𝗵𝗼̛𝗶 𝘀𝗼̂́ 𝘁𝗶𝗲̂̀𝗻: ${money}$ 💸\n🎲 𝗞𝗲̂́𝘁 𝗾𝘂𝗮̉: ${result} ${ketqua}\n━━━━━━━━━━━━\n${thinh[Math.floor(Math.random() * thinh.length)]}`, attachment: image}, threadID, messageID);
-        }
-        for(var i = 0; i < image.length; i++) {
-            fs.unlinkSync(__dirname + `/cache/${i}.png`);
-        }
-    } catch(e) {
-        console.log(e);
-        return api.sendMessage('😌Vui lòng chờ!\n🎋lỗi không mong muốn, bot sẽ được thay api sớm nhất có thể để không ngắt sự trải nghiệm của bạn ', threadID, messageID);
-    }
+const crypto = require("crypto");
+const fs = require("fs-extra");
+const path = require("path");
+const { createCanvas } = require("canvas");
+
+function drawDie(ctx, x, y, size, value) {
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(x, y, size, size, 16);
+  ctx.fill();
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  const pips = {
+    1: [[0.5, 0.5]],
+    2: [[0.28, 0.28], [0.72, 0.72]],
+    3: [[0.28, 0.28], [0.5, 0.5], [0.72, 0.72]],
+    4: [[0.28, 0.28], [0.72, 0.28], [0.28, 0.72], [0.72, 0.72]],
+    5: [[0.28, 0.28], [0.72, 0.28], [0.5, 0.5], [0.28, 0.72], [0.72, 0.72]],
+    6: [[0.28, 0.24], [0.72, 0.24], [0.28, 0.5], [0.72, 0.5], [0.28, 0.76], [0.72, 0.76]]
+  }[value];
+
+  ctx.fillStyle = value === 1 ? "#dc2626" : "#0f172a";
+  for (const [px, py] of pips) {
+    ctx.beginPath();
+    ctx.arc(x + px * size, y + py * size, size * 0.095, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
+
+module.exports.config = {
+  name: "taixiu",
+  version: "2.0.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Play Tai Xiu (Big / Small 3-Dice Game)",
+  commandCategory: "Game",
+  usages: "[big|small|tai|xiu] [amount|all]",
+  cooldowns: 5
+};
+
+module.exports.run = async function ({ api, event, args, Currencies }) {
+  const { senderID, messageID, threadID } = event;
+  const rawChoice = String(args[0] || "").trim().toLowerCase();
+
+  let betSide = null;
+  if (["tài", "tai", "big", "b", "boro"].includes(rawChoice)) betSide = "tai";
+  else if (["xỉu", "xiu", "small", "s", "choto"].includes(rawChoice)) betSide = "xiu";
+
+  if (!betSide) {
+    return api.sendMessage(
+      "🎲 Usage: taixiu <big/small | tai/xiu> <amount | all>\nউদাহরণ: taixiu big 100",
+      threadID,
+      messageID
+    );
+  }
+
+  const dataMoney = await Currencies.getData(senderID);
+  const moneyUser = Number(dataMoney?.money || 0);
+  const rawBet = String(args[1] || "50").trim().toLowerCase();
+  const money = rawBet === "all" ? moneyUser : parseInt(rawBet, 10);
+
+  if (Number.isNaN(money) || money < 50) {
+    return api.sendMessage("❌ Minimum bet is $50.", threadID, messageID);
+  }
+  if (moneyUser < money) {
+    return api.sendMessage(`❌ Insufficient balance ($${moneyUser} available).`, threadID, messageID);
+  }
+
+  const dice = [crypto.randomInt(1, 7), crypto.randomInt(1, 7), crypto.randomInt(1, 7)];
+  const total = dice[0] + dice[1] + dice[2];
+  const isTriple = dice[0] === dice[1] && dice[1] === dice[2];
+  const outcome = isTriple ? "triple" : total >= 11 ? "tai" : "xiu";
+  const outcomeLabel = isTriple ? "Triple (House)" : outcome === "tai" ? "Big (Tài)" : "Small (Xỉu)";
+  const won = outcome === betSide;
+
+  if (won) await Currencies.increaseMoney(senderID, money);
+  else await Currencies.decreaseMoney(senderID, money);
+
+  const cacheDir = path.join(__dirname, "cache");
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const outPath = path.join(cacheDir, `taixiu_${senderID}_${Date.now()}.png`);
+
+  const canvas = createCanvas(720, 320);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(0, 0, 720, 320);
+
+  ctx.fillStyle = won ? "#10b981" : "#f43f5e";
+  ctx.fillRect(0, 0, 720, 8);
+
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "bold 28px Sans";
+  ctx.textAlign = "center";
+  ctx.fillText(won ? "🎉 YOU WIN!" : "🎲 BETTER LUCK NEXT TIME", 360, 54);
+
+  drawDie(ctx, 135, 92, 120, dice[0]);
+  drawDie(ctx, 300, 92, 120, dice[1]);
+  drawDie(ctx, 465, 92, 120, dice[2]);
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "bold 22px Sans";
+  ctx.fillText(`Dice: [${dice.join(" - ")}] · Total: ${total} · ${outcomeLabel}`, 360, 260);
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "15px Sans";
+  ctx.fillText("Al Mamun khan (@hunterking42)", 360, 294);
+
+  fs.writeFileSync(outPath, canvas.toBuffer("image/png"));
+
+  return api.sendMessage(
+    {
+      body: won
+        ? `🎉 WON +$${money}!\n🎲 Dice: ${dice.join(" + ")} = ${total} (${outcomeLabel})`
+        : `💸 LOST -$${money}\n🎲 Dice: ${dice.join(" + ")} = ${total} (${outcomeLabel})`,
+      attachment: fs.createReadStream(outPath)
+    },
+    threadID,
+    () => { try { fs.unlinkSync(outPath); } catch {} },
+    messageID
+  );
+};

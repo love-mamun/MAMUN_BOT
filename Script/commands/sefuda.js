@@ -1,74 +1,59 @@
+const fs = require("fs-extra");
+const path = require("path");
+const { createCanvas } = require("canvas");
+const { loadImageSafe, renderQuoteBoardCard, wrapCanvasText } = require("../../utils/canvasTemplates");
+
 module.exports.config = {
-	name: "sefuda",
-	version: "1.0.1",
-	hasPermssion: 0,
-	credits: "Al Mamun khan",
-	description: "sefuda Tweet post",
-	commandCategory: "edit-img",
-	usages: "[text]",
-	cooldowns: 10,
-	dependencies: {
-		"canvas":"",
-		 "axios":"",
-		 "fs-extra":""
-	}
+  name: "sefuda",
+  version: "1.1.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Comment on the viral meme board",
+  commandCategory: "edit-img",
+  usages: "[text]",
+  cooldowns: 5
 };
 
-module.exports.wrapText = (ctx, text, maxWidth) => {
-	return new Promise(resolve => {
-		if (ctx.measureText(text).width < maxWidth) return resolve([text]);
-		if (ctx.measureText('W').width > maxWidth) return resolve(null);
-		const words = text.split(' ');
-		const lines = [];
-		let line = '';
-		while (words.length > 0) {
-			let split = false;
-			while (ctx.measureText(words[0]).width >= maxWidth) {
-				const temp = words[0];
-				words[0] = temp.slice(0, -1);
-				if (split) words[1] = `${temp.slice(-1)}${words[1]}`;
-				else {
-					split = true;
-					words.splice(1, 0, temp.slice(-1));
-				}
-			}
-			if (ctx.measureText(`${line}${words[0]}`).width < maxWidth) line += `${words.shift()} `;
-			else {
-				lines.push(line.trim());
-				line = '';
-			}
-			if (words.length === 0) lines.push(line.trim());
-		}
-		return resolve(lines);
-	});
-} 
+module.exports.run = async function ({ api, event, args }) {
+  const { threadID, messageID, senderID } = event;
+  const text = args.join(" ").trim();
+  if (!text) {
+    return api.sendMessage("বোর্ডে লেখার জন্য কিছু লিখুন! / Enter the comment text.", threadID, messageID);
+  }
 
-module.exports.run = async function({ api, event, args }) {
-	let { senderID, threadID, messageID } = event;
-	const { loadImage, createCanvas } = require("canvas");
-	const fs = global.nodemodule["fs-extra"];
-	const axios = global.nodemodule["axios"];
-	let pathImg = __dirname + '/cache/trump.png';
-	var text = args.join(" ");
-	if (!text) return api.sendMessage("Enter the content of the comment on the board", threadID, messageID);
-	let getPorn = (await axios.get(`https://i.postimg.cc/W3pxb1Xg/Pics-Art-08-14-11-06-32.jpg`, { responseType: 'arraybuffer' })).data;
-	fs.writeFileSync(pathImg, Buffer.from(getPorn, 'utf-8'));
-	let baseImage = await loadImage(pathImg);
-	let canvas = createCanvas(baseImage.width, baseImage.height);
-	let ctx = canvas.getContext("2d");
-	ctx.drawImage(baseImage, 0, 0, canvas.width, canvas.height);
-	ctx.font = "400 45px Arial";
-	ctx.fillStyle = "#000000";
-	ctx.textAlign = "start";
-	let fontSize = 250;
-	while (ctx.measureText(text).width > 2600) {
-		fontSize--;
-		ctx.font = `400 ${fontSize}px Arial, sans-serif`;
-	}
-	const lines = await this.wrapText(ctx, text, 1160);
-	ctx.fillText(lines.join('\n'), 60,165);//comment
-	ctx.beginPath();
-	const imageBuffer = canvas.toBuffer();
-	fs.writeFileSync(pathImg, imageBuffer);
-return api.sendMessage({ attachment: fs.createReadStream(pathImg) }, threadID, () => fs.unlinkSync(pathImg), messageID);        
-}
+  const outDir = path.join(__dirname, "cache");
+  fs.mkdirSync(outDir, { recursive: true });
+  const outPath = path.join(outDir, `sefuda_${Date.now()}.png`);
+
+  try {
+    const baseImage = await loadImageSafe("https://i.postimg.cc/W3pxb1Xg/Pics-Art-08-14-11-06-32.jpg");
+    if (baseImage) {
+      const canvas = createCanvas(baseImage.width, baseImage.height);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(baseImage, 0, 0, canvas.width, canvas.height);
+      ctx.font = "bold 42px Sans";
+      ctx.fillStyle = "#000000";
+      const lines = wrapCanvasText(ctx, text, 1120);
+      lines.slice(0, 6).forEach((l, i) => ctx.fillText(l, 60, 165 + i * 52));
+      fs.writeFileSync(outPath, canvas.toBuffer("image/png"));
+    } else {
+      const buf = await renderQuoteBoardCard({
+        title: "MEME BOARD",
+        subtitle: "Sefuda Card",
+        text,
+        theme: "white",
+        uid: senderID
+      });
+      fs.writeFileSync(outPath, buf);
+    }
+
+    return api.sendMessage(
+      { attachment: fs.createReadStream(outPath) },
+      threadID,
+      () => { if (fs.existsSync(outPath)) fs.unlinkSync(outPath); },
+      messageID
+    );
+  } catch {
+    return api.sendMessage("❌ কার্ড তৈরি করা যায়নি।", threadID, messageID);
+  }
+};

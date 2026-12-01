@@ -403,6 +403,116 @@ async function renderTwoAvatarMemeCard({
   return canvas.toBuffer("image/png");
 }
 
+async function renderComparisonMemeCard({
+  title = "Comparison",
+  topLabel = "Nope ❌",
+  bottomLabel = "Yes ✅",
+  topText = "",
+  bottomText = "",
+  footer = "Al Mamun khan (@hunterking42)"
+}) {
+  const width = 880;
+  const height = 520;
+  const canvas = createCanvas(width, height);
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(0, 0, width, height);
+
+  // Top panel
+  ctx.fillStyle = "#451a24";
+  ctx.beginPath();
+  ctx.roundRect(28, 28, width - 56, 200, 16);
+  ctx.fill();
+  ctx.fillStyle = "#fda4af";
+  ctx.font = "bold 22px Sans";
+  ctx.fillText(topLabel, 54, 70);
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "28px Sans";
+  const topLines = wrapCanvasText(ctx, topText || "...", width - 120);
+  topLines.slice(0, 3).forEach((l, i) => ctx.fillText(l, 54, 118 + i * 38));
+
+  // Bottom panel
+  ctx.fillStyle = "#064e3b";
+  ctx.beginPath();
+  ctx.roundRect(28, 250, width - 56, 200, 16);
+  ctx.fill();
+  ctx.fillStyle = "#6ee7b7";
+  ctx.font = "bold 22px Sans";
+  ctx.fillText(bottomLabel, 54, 292);
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "28px Sans";
+  const botLines = wrapCanvasText(ctx, bottomText || "...", width - 120);
+  botLines.slice(0, 3).forEach((l, i) => ctx.fillText(l, 54, 340 + i * 38));
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "16px Sans";
+  ctx.fillText(`${title} · ${footer}`, 28, height - 26);
+
+  return canvas.toBuffer("image/png");
+}
+
+async function renderPairTemplateCard({
+  cacheFile,
+  templateUrl,
+  resizeTo = null,
+  pos1,
+  pos2,
+  uid1,
+  uid2,
+  name1 = "User 1",
+  name2 = "User 2",
+  title = "MAMUN_BOT",
+  subtitle = "",
+  accent = "#0ea5e9",
+  badge = "❤️"
+}) {
+  const [av1Buf, av2Buf] = await Promise.all([
+    fetchAvatarSafe(uid1, name1, 512),
+    fetchAvatarSafe(uid2, name2, 512)
+  ]);
+
+  let tplBuf = null;
+  if (cacheFile && fs.existsSync(cacheFile)) {
+    try { tplBuf = fs.readFileSync(cacheFile); } catch {}
+  }
+  if (!tplBuf && templateUrl) {
+    try {
+      tplBuf = await fetchImageBuffer(templateUrl);
+      if (cacheFile) {
+        fs.mkdirSync(path.dirname(cacheFile), { recursive: true });
+        fs.writeFileSync(cacheFile, tplBuf);
+      }
+    } catch {}
+  }
+
+  if (tplBuf) {
+    try {
+      const bg = await Jimp.read(tplBuf);
+      if (resizeTo && resizeTo[0] && resizeTo[1]) {
+        bg.resize(resizeTo[0], resizeTo[1]);
+      }
+      const c1 = await Jimp.read(av1Buf);
+      const c2 = await Jimp.read(av2Buf);
+      c1.resize(pos1.w, pos1.h).circle();
+      c2.resize(pos2.w, pos2.h).circle();
+      bg.composite(c1, pos1.x, pos1.y).composite(c2, pos2.x, pos2.y);
+      return await bg.getBufferAsync(Jimp.MIME_PNG);
+    } catch {}
+  }
+
+  return await renderTwoAvatarMemeCard({
+    title,
+    subtitle,
+    uid1,
+    uid2,
+    label1: name1,
+    label2: name2,
+    accent,
+    badge
+  });
+}
+
 module.exports = {
   wrapCanvasText,
   fetchImageBuffer,
@@ -414,6 +524,8 @@ module.exports = {
   renderWeatherEffectCard,
   renderQuoteBoardCard,
   renderTwoAvatarMemeCard,
+  renderComparisonMemeCard,
+  renderPairTemplateCard,
   enhanceImageLocal,
   getBrandBannerPath,
   getOwnerAvatarPath

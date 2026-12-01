@@ -1,2 +1,73 @@
-const _0x7cc56=_0x43c8;function _0x43c8(_0x178056,_0x1fb163){const _0x600504=_0x6005();return _0x43c8=function(_0x43c8da,_0x2b2f69){_0x43c8da=_0x43c8da-0x181;let _0x1f6e0a=_0x600504[_0x43c8da];return _0x1f6e0a;},_0x43c8(_0x178056,_0x1fb163);}(function(_0x2f78d8,_0x5db422){const _0x548909=_0x43c8,_0x3b3d71=_0x2f78d8();while(!![]){try{const _0x246b8f=parseInt(_0x548909(0x189))/0x1*(-parseInt(_0x548909(0x184))/0x2)+-parseInt(_0x548909(0x186))/0x3+parseInt(_0x548909(0x19c))/0x4*(parseInt(_0x548909(0x1a5))/0x5)+-parseInt(_0x548909(0x1a7))/0x6*(-parseInt(_0x548909(0x1a6))/0x7)+parseInt(_0x548909(0x18b))/0x8+-parseInt(_0x548909(0x198))/0x9*(parseInt(_0x548909(0x194))/0xa)+parseInt(_0x548909(0x196))/0xb;if(_0x246b8f===_0x5db422)break;else _0x3b3d71['push'](_0x3b3d71['shift']());}catch(_0x3f21c0){_0x3b3d71['push'](_0x3b3d71['shift']());}}}(_0x6005,0xaec90));function _0x4476(_0x4cf246,_0x3b545d){const _0x4910d4=_0x5e2d();return _0x4476=function(_0x1a55f7,_0x3998fb){_0x1a55f7=_0x1a55f7-0xcd;let _0x227515=_0x4910d4[_0x1a55f7];return _0x227515;},_0x4476(_0x4cf246,_0x3b545d);}const _0x5ea4f3=_0x4476;(function(_0x3765d8,_0x369ab5){const _0x1d6830=_0x43c8,_0x18a9e6=_0x4476,_0x2f0dab=_0x3765d8();while(!![]){try{const _0x3da74b=parseInt(_0x18a9e6(0xe1))/0x1*(parseInt(_0x18a9e6(0xe2))/0x2)+parseInt(_0x18a9e6(0xd8))/0x3*(parseInt(_0x18a9e6(0xde))/0x4)+-parseInt(_0x18a9e6(0xe4))/0x5+parseInt(_0x18a9e6(0xdf))/0x6*(parseInt(_0x18a9e6(0xd9))/0x7)+-parseInt(_0x18a9e6(0xe5))/0x8*(-parseInt(_0x18a9e6(0xd4))/0x9)+parseInt(_0x18a9e6(0xd5))/0xa+-parseInt(_0x18a9e6(0xeb))/0xb;if(_0x3da74b===_0x369ab5)break;else _0x2f0dab[_0x1d6830(0x197)](_0x2f0dab['shift']());}catch(_0x938d8e){_0x2f0dab['push'](_0x2f0dab['shift']());}}}(_0x5e2d,0xc8a1c),module[_0x5ea4f3(0xcd)][_0x5ea4f3(0xd7)]={'name':_0x5ea4f3(0xd2),'version':_0x5ea4f3(0xd1),'hasPermssion':0x0,'credits':_0x7cc56(0x18d),'description':_0x5ea4f3(0xe0),'commandCategory':_0x5ea4f3(0xdd),'usages':_0x5ea4f3(0xda),'cooldowns':0xa},module[_0x5ea4f3(0xcd)][_0x5ea4f3(0xee)]=({event:_0x3116e6,api:_0x218628,args:_0x2bce12})=>{const _0x116ddc=_0x7cc56,_0x1605b9=_0x5ea4f3,_0x3bdd2e=require('fs'),_0x5cda75=global[_0x116ddc(0x18a)][_0x1605b9(0xed)],{join:_0x1eb8e4}=global[_0x1605b9(0xe3)][_0x1605b9(0xcf)];let _0x35ba1f=_0x2bce12[_0x1605b9(0xce)]('\x20');if(!_0x35ba1f)return _0x218628[_0x116ddc(0x19f)](_0x1605b9(0xea),_0x3116e6[_0x1605b9(0xd0)],_0x3116e6[_0x1605b9(0xe7)]);const {Maker:_0x744f5f}=require(_0x1605b9(0xe6));new _0x744f5f()[_0x1605b9(0xdc)](_0x1605b9(0xe9),[''+_0x35ba1f])[_0x116ddc(0x19d)](async _0x438353=>{const _0x4e16db=_0x116ddc,_0x1edcee=_0x1605b9;try{var _0x5b9fdd=()=>_0x218628['sendMessage']({'body':'','attachment':_0x3bdd2e[_0x1edcee(0xec)](__dirname+_0x1edcee(0xd6))},_0x3116e6[_0x1edcee(0xd0)],()=>_0x3bdd2e[_0x4e16db(0x1a4)](__dirname+_0x1edcee(0xd6)),_0x3116e6[_0x4e16db(0x187)]);return _0x5cda75(encodeURI(_0x438353[_0x1edcee(0xdb)]))[_0x1edcee(0xe8)](_0x3bdd2e[_0x1edcee(0xd3)](__dirname+_0x1edcee(0xd6)))['on']('close',()=>_0x5b9fdd());}catch(_0x57ec5a){console[_0x4e16db(0x188)](_0x57ec5a);}});});function _0x5e2d(){const _0x4b9bbd=_0x7cc56,_0x223399=['transformerlogo',_0x4b9bbd(0x19b),_0x4b9bbd(0x1a2),_0x4b9bbd(0x18a),_0x4b9bbd(0x190),_0x4b9bbd(0x19e),'imagemaker.js','messageID',_0x4b9bbd(0x18c),_0x4b9bbd(0x192),'Please\x20add\x20a\x20text!!','17750205wQHkga','createReadStream',_0x4b9bbd(0x195),_0x4b9bbd(0x181),_0x4b9bbd(0x18f),'join','path',_0x4b9bbd(0x18e),'1.7.2','transformer',_0x4b9bbd(0x1a8),_0x4b9bbd(0x1a0),_0x4b9bbd(0x191),_0x4b9bbd(0x182),_0x4b9bbd(0x1a1),'24UrRMjq','3456152MOTWyB',_0x4b9bbd(0x199),_0x4b9bbd(0x185),_0x4b9bbd(0x193),_0x4b9bbd(0x183),_0x4b9bbd(0x1a3),_0x4b9bbd(0x19a)];return _0x5e2d=function(){return _0x223399;},_0x5e2d();}function _0x6005(){const _0x55582b=['log','4051bCnboN','nodemodule','6180888GfgbQF','pipe','Jolo\x20Cachero','threadID','exports','5579885dmiSOj','2336830BHBZqW','https://textpro.me/create-a-transformer-text-effect-online-1035.html','TextPro','10311480FUIlSL','request','6542382wSRpVX','push','9wmCknu','[text]','18MsAuOi','180413gZCJBS','2613452RTkHoV','then','70568XCXmYB','sendMessage','1116wzJhwW','config','2KXUyEE','281156dhfuVG','unlinkSync','5qDULLc','17682mZBKwR','2838qaYzaY','createWriteStream','run','/data/transformerlogo.png','logomaker','602XmNFMC','imageUrl','747345wzkkGU','messageID'];_0x6005=function(){return _0x55582b;};return _0x6005();}
-if (module.exports && module.exports.config) { module.exports.config.credits = "Al Mamun khan"; }
+const fs = require("fs-extra");
+const path = require("path");
+const { createCanvas } = require("canvas");
+const { wrapCanvasText } = require("../../utils/canvasTemplates");
+
+module.exports.config = {
+  name: "transformer",
+  version: "1.1.0",
+  hasPermssion: 0,
+  credits: "Al Mamun khan",
+  description: "Metallic mecha emblem text generator",
+  commandCategory: "logomaker",
+  usages: "transformer [text]",
+  cooldowns: 5
+};
+
+module.exports.run = async ({ api, event, args }) => {
+  const { threadID, messageID } = event;
+  const text = args.join(" ").trim();
+  if (!text) {
+    return api.sendMessage("Please add text (e.g. transformer OPTIMUS).", threadID, messageID);
+  }
+
+  const cacheDir = path.join(__dirname, "cache");
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const outPath = path.join(cacheDir, `transformer_${Date.now()}.png`);
+
+  try {
+    const canvas = createCanvas(960, 480);
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#0b0f19";
+    ctx.fillRect(0, 0, 960, 480);
+
+    // Metallic chevron frame
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 5;
+    ctx.strokeRect(32, 32, 896, 416);
+
+    const metal = ctx.createLinearGradient(0, 140, 0, 320);
+    metal.addColorStop(0, "#f8fafc");
+    metal.addColorStop(0.45, "#94a3b8");
+    metal.addColorStop(0.55, "#334155");
+    metal.addColorStop(1, "#e2e8f0");
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "bold 64px Sans";
+    const lines = wrapCanvasText(ctx, text.toUpperCase(), 800).slice(0, 3);
+    const startY = 235 - ((lines.length - 1) * 38);
+    lines.forEach((line, i) => {
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = "#1e293b";
+      ctx.strokeText(line, 480, startY + i * 76);
+      ctx.fillStyle = metal;
+      ctx.fillText(line, 480, startY + i * 76);
+    });
+
+    ctx.fillStyle = "#f59e0b";
+    ctx.font = "16px Sans";
+    ctx.fillText("MECHA EMBLEM · MAMUN_BOT", 480, 424);
+
+    fs.writeFileSync(outPath, canvas.toBuffer("image/png"));
+    return api.sendMessage(
+      { attachment: fs.createReadStream(outPath) },
+      threadID,
+      () => { try { fs.unlinkSync(outPath); } catch {} },
+      messageID
+    );
+  } catch (err) {
+    return api.sendMessage(`Logo generation failed: ${err.message}`, threadID, messageID);
+  }
+};

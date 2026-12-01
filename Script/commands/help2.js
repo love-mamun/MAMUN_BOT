@@ -62,20 +62,21 @@ module.exports.run = async function ({ api, event, args }) {
   const featured = [
     `${prefix}ai <প্রশ্ন/ছবি> — বাংলা/English Gemini AI`,
     `${prefix}voice — ভয়েস নোট টেক্সট ও TTS অডিও`,
-    `${prefix}shield — গ্রুপ অ্যান্টি-লিংক ও AI প্রোটেকশন`,
-    `${prefix}welcome — ওয়েলকাম রুলস ও ফ্লাড গেট`,
-    `${prefix}remind — রিমাইন্ডার ও নামাজের অ্যালার্ট`,
-    `${prefix}stats — গ্রুপ অ্যাক্টিভিটি ও লিডারবোর্ড`
+    `${prefix}youtube / ${prefix}video / ${prefix}music — Direct YouTube & AutoDL`,
+    `${prefix}tictac / ${prefix}bingo / ${prefix}cricket — Games & Trivia (20)`,
+    `${prefix}asmaulhusna / ${prefix}tasbih / ${prefix}qibla — Islamic & Calendar (20)`,
+    `${prefix}idcard / ${prefix}cert / ${prefix}xpcard — Canvas & Economy (40)`,
+    `${prefix}jsonfmt / ${prefix}bmi / ${prefix}emicalc — Dev & Utilities (20)`
   ].join("\n");
 
   const catSummary = Array.from(byCat.entries())
     .sort((a, b) => b[1].length - a[1].length)
-    .slice(0, 10)
+    .slice(0, 16)
     .map(([cat, names]) => `• ${cat} (${names.length})`)
     .join("\n");
 
   return api.sendMessage(
-    `🌟 MAMUN_BOT কমান্ড গাইড (Bilingual Help)\n\n🔥 নতুন ফিচারসমূহ:\n${featured}\n\n📂 ক্যাটাগরি (${inv.commands.length} কমান্ড):\n${catSummary}\n\nবিস্তারিত দেখতে: ${prefix}help2 <category> বা ${prefix}help2 <command>`,
+    `🌟 MAMUN_BOT কমান্ড গাইড (Bilingual Help)\n\n🔥 ফিচারসমূহ:\n${featured}\n\n📂 ক্যাটাগরি (${inv.commands.length} কমান্ড):\n${catSummary}\n\nবিস্তারিত দেখতে: ${prefix}help2 <category> বা ${prefix}help2 <command>`,
     threadID,
     messageID
   );

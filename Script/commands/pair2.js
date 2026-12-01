@@ -1,45 +1,80 @@
+const fs = require("fs-extra");
+const path = require("path");
+const { renderPairTemplateCard } = require("../../utils/canvasTemplates");
+
 module.exports.config = {
   name: "pair2",
-  version: "1.0.0", 
+  version: "1.1.0",
   hasPermssion: 0,
   credits: "Al Mamun khan",
-  description: "Ghep doi ngau nhien",
-  commandCategory: "random-img", 
-  usages: "", 
-  cooldowns: 0,
+  description: "Random pairing card (500 coins)",
+  commandCategory: "Love",
+  usages: "[@mention]",
+  cooldowns: 5
 };
-module.exports.run = async function({ api, event, args, Users, Threads, Currencies }) {
-        const axios = global.nodemodule["axios"];
-        const fs = global.nodemodule["fs-extra"];
-        var data = await Currencies.getData(event.senderID);
-        var money = data.money
-        if(money < 500) api.sendMessage("You need 500 USD for 1 pairing, please use ${global.config.PREFIX}work to received money or ask for admin bot!\n🤑Theres something new to eat🤑",event.threadID,event.messageID)
-        else {
-        var tl = ['21%', '67%', '19%', '37%', '17%', '96%', '52%', '62%', '76%', '83%', '100%', '99%', "0%", "48%"];
-        var tle = tl[Math.floor(Math.random() * tl.length)];
-        let dataa = await api.getUserInfo(event.senderID);
-        let namee = await dataa[event.senderID].name
-        let loz = await api.getThreadInfo(event.threadID);
-        var emoji = loz.participantIDs;
-        var id = emoji[Math.floor(Math.random() * emoji.length)];
-        let data = await api.getUserInfo(id);
-        let name = await data[id].name
-        var arraytag = [];
-                arraytag.push({id: event.senderID, tag: namee});
-                arraytag.push({id: id, tag: name});
-        api.changeNickname(`😘👉🔐🔐 ${name} Property 🔐🔐👈😘`, event.threadID, event.senderID);
-        api.changeNickname(`😘👉🔐🔐 ${namee} Property🔐🔐👈😘`, event.threadID, id);
-        var sex = await data[id].gender;
-        var gender = sex == 2 ? "Male🧑" : sex == 1 ? "Female👩‍🦰" : "Trần Đức Bo";
-        Currencies.setData(event.senderID, options = {money: money - 500})
-        let Avatar = (await axios.get( `https://graph.facebook.com/${id}/picture?height=720&width=720&access_token=6628568379%7Cc1e620fa708a1d5696fb991c1bde5662`, { responseType: "arraybuffer" } )).data;
-            fs.writeFileSync( __dirname + "/cache/avt.png", Buffer.from(Avatar, "utf-8") );
-        let Avatar2 = (await axios.get( `https://graph.facebook.com/${event.senderID}/picture?height=720&width=720&access_token=6628568379%7Cc1e620fa708a1d5696fb991c1bde5662`, { responseType: "arraybuffer" } )).data;
-            fs.writeFileSync( __dirname + "/cache/avt2.png", Buffer.from(Avatar2, "utf-8") );
-        var imglove = [];
-              imglove.push(fs.createReadStream(__dirname + "/cache/avt.png"));
-              imglove.push(fs.createReadStream(__dirname + "/cache/avt2.png"));
-        var msg = {body: `Complete the pairing bar you lost 500 dollars!\your partner is of the same gender: ${gender}\nDual ratio: ${tle}\n`+namee+" "+"❤️"+" "+name, mentions: arraytag, attachment: imglove}
-        return api.sendMessage(msg, event.threadID, event.messageID)
+
+module.exports.run = async function ({ api, event, Users, Currencies }) {
+  const { threadID, messageID, senderID, mentions } = event;
+  const prefix = global.config?.PREFIX || "/";
+
+  try {
+    const data = await Currencies.getData(senderID);
+    const money = Number(data?.money || 0);
+    if (money < 500) {
+      return api.sendMessage(
+        `পেয়ারিং করতে ৫০০ কয়েন লাগবে! ${prefix}work ব্যবহার করে কয়েন আয় করুন।`,
+        threadID,
+        messageID
+      );
+    }
+
+    const rates = ["21%", "67%", "19%", "37%", "17%", "96%", "52%", "62%", "76%", "83%", "100%", "99%", "48%"];
+    const matchRate = rates[Math.floor(Math.random() * rates.length)];
+
+    const senderName = (await Users.getNameUser(senderID)) || "User 1";
+    let partnerID = Object.keys(mentions || {})[0];
+    if (!partnerID) {
+      const threadInfo = await api.getThreadInfo(threadID);
+      const participants = (threadInfo?.participantIDs || []).filter((id) => id !== senderID);
+      if (!participants.length) {
+        return api.sendMessage("গ্রুপে অন্য কোনো সদস্য পাওয়া যায়নি।", threadID, messageID);
       }
+      partnerID = participants[Math.floor(Math.random() * participants.length)];
+    }
+    const partnerName = (await Users.getNameUser(partnerID)) || "User 2";
+
+    await Currencies.setData(senderID, { money: money - 500 });
+
+    const outDir = path.join(__dirname, "cache");
+    fs.mkdirSync(outDir, { recursive: true });
+    const outPath = path.join(outDir, `pair2_${senderID}_${partnerID}_${Date.now()}.png`);
+
+    const buf = await renderPairTemplateCard({
+      uid1: senderID,
+      uid2: partnerID,
+      name1: senderName,
+      name2: partnerName,
+      title: `LUCKY PAIR · ${matchRate}`,
+      subtitle: `${senderName} ❤️ ${partnerName}`,
+      accent: "#ec4899",
+      badge: "💞"
+    });
+    fs.writeFileSync(outPath, buf);
+
+    return api.sendMessage(
+      {
+        body: `💞 পেয়ারিং সম্পন্ন হয়েছে (৫০০ কয়েন খরচ)!\n❤️ Match Score: ${matchRate}\n${senderName} ❤️ ${partnerName}`,
+        mentions: [
+          { id: senderID, tag: senderName },
+          { id: partnerID, tag: partnerName }
+        ],
+        attachment: fs.createReadStream(outPath)
+      },
+      threadID,
+      () => { if (fs.existsSync(outPath)) fs.unlinkSync(outPath); },
+      messageID
+    );
+  } catch (err) {
+    return api.sendMessage("পেয়ারিং তৈরি করতে সমস্যা হয়েছে।", threadID, messageID);
   }
+};
