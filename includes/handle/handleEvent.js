@@ -1,8 +1,11 @@
 module.exports = function ({ api, models, Users, Threads, Currencies }) {
 	const logger = require("../../utils/log.js");
 	const moment = require("moment-timezone");
+	const { patchApiForGroups, trackThreadEvent } = require("../../utils/groupFix.js");
+	patchApiForGroups(api);
 
 	return async function ({ event }) {
+		trackThreadEvent(event);
 		const timeStart = Date.now();
 		const time = moment.tz("Asia/Dhaka").format("HH:MM:ss L");
 		const { userBanned, threadBanned } = global.data;

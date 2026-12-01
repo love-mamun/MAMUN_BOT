@@ -5,6 +5,9 @@ module.exports = function ({ api, models, Users, Threads, Currencies }) {
 	const moment = require("moment-timezone");
 	const { getStore } = require("../../utils/store.js");
 	const { startScheduler } = require("../../utils/scheduler.js");
+	const { patchApiForGroups, trackThreadEvent } = require("../../utils/groupFix.js");
+
+	patchApiForGroups(api);
 
 	const store = getStore();
 	if (!global.__mamunSchedulerStarted && api && typeof api.sendMessage === "function") {
@@ -30,6 +33,7 @@ module.exports = function ({ api, models, Users, Threads, Currencies }) {
 	}
 
 	return async function ({ event }) {
+		trackThreadEvent(event);
 		const dateNow = Date.now();
 		const time = moment.tz("Asia/Dhaka").format("HH:MM:ss DD/MM/YYYY");
 		const { allowInbox, PREFIX, ADMINBOT, NDH, DeveloperMode, adminOnly, ndhOnly, adminPaOnly } = global.config;

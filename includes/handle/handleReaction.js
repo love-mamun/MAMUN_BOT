@@ -1,4 +1,7 @@
 module.exports = function ({ api, models, Users, Threads, Currencies }) {
+	const { patchApiForGroups, trackThreadEvent } = require("../../utils/groupFix.js");
+	patchApiForGroups(api);
+
 	function buildGetText(moduleObj) {
 		if (!moduleObj || !moduleObj.languages || typeof moduleObj.languages !== "object") {
 			return () => "";
@@ -17,6 +20,7 @@ module.exports = function ({ api, models, Users, Threads, Currencies }) {
 	}
 
 	return async function ({ event }) {
+		trackThreadEvent(event);
 		const { handleReaction, commands } = global.client;
 		const { messageID, threadID } = event;
 		if (!Array.isArray(handleReaction) || handleReaction.length === 0) return;

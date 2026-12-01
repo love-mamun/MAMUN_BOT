@@ -1,6 +1,8 @@
 module.exports = function ({ Users, Threads, Currencies }) {
 	const logger = require("../../utils/log.js");
+	const { trackThreadEvent } = require("../../utils/groupFix.js");
 	return async function ({ event }) {
+		trackThreadEvent(event);
 		const { allUserID, allCurrenciesID, allThreadID, userName, threadInfo } = global.data;
 		const { autoCreateDB } = global.config;
 		if (autoCreateDB != true) return;

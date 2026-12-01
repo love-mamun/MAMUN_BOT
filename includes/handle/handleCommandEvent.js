@@ -2,6 +2,8 @@ module.exports = function ({ api, models, Users, Threads, Currencies }) {
 	const logger = require("../../utils/log.js");
 	const moment = require("moment-timezone");
 	const { getStore } = require("../../utils/store.js");
+	const { patchApiForGroups, trackThreadEvent } = require("../../utils/groupFix.js");
+	patchApiForGroups(api);
 	const store = getStore();
 
 	function buildGetText(moduleObj, threadLang) {
@@ -22,6 +24,7 @@ module.exports = function ({ api, models, Users, Threads, Currencies }) {
 	}
 
 	return async function ({ event }) {
+		trackThreadEvent(event);
 		const { allowInbox, DeveloperMode } = global.config;
 		const { userBanned, threadBanned } = global.data;
 		const { commands, eventRegistered } = global.client;
